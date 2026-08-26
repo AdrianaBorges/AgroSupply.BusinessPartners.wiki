@@ -17,3 +17,45 @@ Atualmente, os testes estão distribuídos entre:
 - **Api.Tests** — valida o comportamento exposto através dos endpoints HTTP.
 
 Os testes não são tratados como uma etapa posterior à implementação. À medida que novas responsabilidades são incorporadas à solução, os respectivos testes são adicionados e passam a fazer parte da validação contínua do projeto.
+
+---
+
+## Evolução da Suíte de Testes
+
+A suíte de testes evolui juntamente com a arquitetura e com as funcionalidades implementadas no projeto.
+
+A construção iniciou pela camada de domínio, onde as primeiras regras de negócio foram definidas e validadas através do **Domain.Tests**.
+
+Com a evolução da solução para os casos de uso, foi incorporado o **Application.Tests**, mantendo a validação automatizada da camada de aplicação.
+
+Ao disponibilizar os primeiros endpoints REST, a estratégia foi novamente ampliada com o **Api.Tests**, permitindo validar também o comportamento da aplicação através da interface HTTP.
+
+Essa evolução pode ser representada da seguinte forma:
+
+`Domain → Domain.Tests → Application → Application.Tests → API → Api.Tests`
+
+### Execução Atual
+
+Na etapa atual, a suíte possui:
+
+| Projeto de Testes | Testes | Resultado |
+| --- | ---: | --- |
+| Domain.Tests | 5 | Aprovados |
+| Application.Tests | 3 | Aprovados |
+| Api.Tests | 1 | Aprovado |
+| **Total** | **9** | **9 aprovados** |
+
+A execução completa foi concluída com:
+
+- **9 testes executados**
+- **9 testes aprovados**
+- **0 testes com falha**
+- **0 testes ignorados**
+
+<img width="1000" alt="Execução dos testes automatizados" src="https://github.com/user-attachments/assets/0f56188e-d4c0-4bc1-8782-e81b5165b498" />
+
+### Resultado
+
+Todos os testes automatizados implementados até esta etapa da evolução da solução foram executados com sucesso.
+
+A execução confirma que as regras de domínio, os casos de uso da aplicação e o primeiro comportamento validado através da API permanecem íntegros após a evolução da arquitetura.
