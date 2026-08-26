@@ -189,3 +189,53 @@ A API retornou uma coleção contendo os Business Partners persistidos no banco 
 
 **Resultado:** listagem de Business Partners validada com sucesso.
 
+---
+
+## Cenário 5 — Atualização de Business Partner
+
+### Objetivo
+
+Validar a atualização dos dados de um Business Partner existente através da API e confirmar a persistência das alterações no SQL Server.
+
+### Endpoint utilizado
+
+`PUT /api/BusinessPartners/{id}`
+
+### Identificador utilizado
+
+`325f43c4-13d5-4b98-a0bc-1663a0a33fb3`
+
+### Dados utilizados
+
+```json
+{
+  "name": "Campo Verde Distribuidora Atualizada Ltda",
+  "cpf": "98765432100",
+  "birthDate": "1985-10-20T00:00:00"
+}
+```
+### Evidência — Atualização via Swagger
+
+A evidência abaixo demonstra a execução do endpoint `PUT /api/BusinessPartners/{id}`, utilizando o identificador do Business Partner existente e os novos dados informados para atualização.
+
+A requisição foi processada com sucesso, retornando HTTP `200 OK` e mantendo o mesmo identificador do registro.
+
+<img width="900" alt="Evidência da atualização de Business Partner via Swagger" src="https://github.com/user-attachments/assets/c8663bda-a0f3-492e-a947-1a9d94260f52" />
+
+### Evidência — Persistência no SQL Server
+
+Após a execução do `PUT`, foi realizada uma consulta no SQL Server utilizando o mesmo identificador do Business Partner.
+
+A consulta confirmou que os novos dados foram persistidos corretamente na tabela `dbo.BusinessPartners`.
+
+<img width="900" alt="Evidência da persistência da atualização no SQL Server" src="https://github.com/user-attachments/assets/5e1ff117-28ad-4eed-8b52-d20a421e7897" />
+
+### Resultado obtido
+
+A atualização foi concluída com sucesso através do endpoint `PUT /api/BusinessPartners/{id}`, retornando HTTP `200 OK`.
+
+O Business Partner manteve seu identificador original e passou a apresentar os novos dados informados na requisição.
+
+A consulta realizada posteriormente no SQL Server confirmou a persistência das alterações na tabela `dbo.BusinessPartners`, mantendo o registro ativo.
+
+**Resultado:** atualização de Business Partner validada com sucesso de ponta a ponta.
