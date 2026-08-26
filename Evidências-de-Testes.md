@@ -35,9 +35,9 @@ Os testes são implementados com **xUnit**.
 ## Validação Funcional da API
 
 ### Cenário 1 — Criação de Business Partner
-<img width="1227" height="487" alt="image" src="https://github.com/user-attachments/assets/c2796c83-4dce-4826-a159-54991ce8ef2d" />
 
-![alt](<img width="1227" height="487" alt="image" src="https://github.com/user-attachments/assets/c2796c83-4dce-4826-a159-54991ce8ef2d" />)
+<img width="900" alt="Evidência - Swagger API BusinessPartners" src="https://github.com/user-attachments/assets/c2796c83-4dce-4826-a159-54991ce8ef2d" />
+
 **Endpoint**
 
 `POST /api/BusinessPartners`
@@ -47,10 +47,73 @@ Os testes são implementados com **xUnit**.
 Validar a criação de um novo Business Partner através da API e sua persistência no banco de dados.
 
 **Dados utilizados**
+### Resultado esperado
 
-```json
-{
-  "name": "Campo Verde Distribuidora Ltda",
-  "cpf": "98765432100",
-  "birthDate": "1985-10-20T00:00:00"
-}
+- Retorno HTTP `201 Created`;
+- geração de um identificador único para o Business Partner;
+- retorno dos dados cadastrados;
+- persistência do registro no banco de dados.
+
+### Resultado obtido
+
+A requisição foi processada com sucesso, retornando HTTP `201 Created`.
+
+O Business Partner **Campo Verde Distribuidora Ltda** foi criado com o identificador:
+
+`8fd0bd67-b9a2-4509-96b5-f334d7c16f34`
+
+### Evidência — Criação via Swagger
+
+A evidência abaixo demonstra a execução do endpoint `POST /api/BusinessPartners`, incluindo os dados enviados, o retorno HTTP `201 Created` e o identificador gerado pela API.
+### Resultado esperado
+
+- Retorno HTTP `201 Created`;
+- geração de um identificador único para o Business Partner;
+- retorno dos dados cadastrados;
+- persistência do registro no banco de dados.
+
+### Resultado obtido
+
+A requisição foi processada com sucesso, retornando HTTP `201 Created`.
+
+O Business Partner **Campo Verde Distribuidora Ltda** foi criado com o identificador:
+
+`8fd0bd67-b9a2-4509-96b5-f334d7c16f34`
+
+### Evidência — Criação via Swagger
+
+A evidência abaixo demonstra a execução do endpoint `POST /api/BusinessPartners`, incluindo os dados enviados, o retorno HTTP `201 Created` e o identificador gerado pela API.
+
+<img width="900" alt="Evidência - Criação de Business Partner via Swagger" src="https://github.com/user-attachments/assets/2864f54d-4f77-47f0-be15-03f04bb5b303" />
+
+---
+
+## Cenário 2 — Validação da Persistência no SQL Server
+
+### Objetivo
+
+Confirmar que o Business Partner criado através da API foi persistido corretamente no banco de dados.
+
+### Consulta utilizada
+
+```sql
+SELECT
+    Id,
+    Name,
+    Cpf,
+    BirthDate,
+    IsActive
+FROM dbo.BusinessPartners;
+```
+
+<img width="900" alt="Evidência - Persistência do Business Partner no SQL Server" src="https://github.com/user-attachments/assets/c5173429-e5f4-477f-be75-8450e8104a1d" />
+
+### Resultado obtido
+
+O registro do Business Partner **Campo Verde Distribuidora Ltda** foi localizado com sucesso na tabela `dbo.BusinessPartners`.
+
+O identificador persistido corresponde ao identificador retornado pela API:
+
+`8fd0bd67-b9a2-4509-96b5-f334d7c16f34`
+
+**Resultado:** persistência do Business Partner validada com sucesso.
