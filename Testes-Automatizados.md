@@ -42,20 +42,24 @@ Na etapa atual, a suíte possui:
 | --- | ---: | --- |
 | Domain.Tests | 5 | Aprovados |
 | Application.Tests | 3 | Aprovados |
-| Api.Tests | 1 | Aprovado |
-| **Total** | **9** | **9 aprovados** |
+| Api.Tests | 2 | Aprovados |
+| **Total** | **10** | **10 aprovados** |
 
 A execução completa foi concluída com:
 
-- **9 testes executados**
-- **9 testes aprovados**
+- **10 testes executados**
+- **10 testes aprovados**
 - **0 testes com falha**
 - **0 testes ignorados**
 
-<img width="1000" alt="Execução dos testes automatizados" src="https://github.com/user-attachments/assets/0f56188e-d4c0-4bc1-8782-e81b5165b498" />
+<img width="1000" alt="Execução dos testes automatizados" src="https://github.com/user-attachments/assets/62dfe45f-7093-411d-9f9d-d8b10bb2c98c" />
 
 ### Resultado
 
 Todos os testes automatizados implementados até esta etapa da evolução da solução foram executados com sucesso.
 
-A execução confirma que as regras de domínio, os casos de uso da aplicação e o primeiro comportamento validado através da API permanecem íntegros após a evolução da arquitetura.
+Nesta evolução, a camada de API passou a contar também com a validação automatizada do fluxo positivo completo de criação e recuperação de um Business Partner:
+
+`POST → 201 Created → ID → GET → 200 OK`
+
+A execução confirma que as regras de domínio, os casos de uso da aplicação e os comportamentos atualmente implementados através da API permanecem íntegros após a evolução da solução.
