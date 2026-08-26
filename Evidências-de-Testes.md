@@ -239,3 +239,77 @@ O Business Partner manteve seu identificador original e passou a apresentar os n
 A consulta realizada posteriormente no SQL Server confirmou a persistência das alterações na tabela `dbo.BusinessPartners`, mantendo o registro ativo.
 
 **Resultado:** atualização de Business Partner validada com sucesso de ponta a ponta.
+
+---
+
+## Cenário 6 — Inativação de Business Partner
+
+### Objetivo
+
+Validar a inativação lógica de um Business Partner, preservando o registro e seu histórico no banco de dados.
+
+A operação de exclusão não remove fisicamente o registro. O Business Partner é marcado como inativo e a data/hora da inativação é registrada.
+
+### Decisão de negócio
+
+A exclusão física de um Business Partner poderia comprometer a rastreabilidade e a integridade histórica de relacionamentos existentes ou futuros, como pedidos, contatos e demais operações B2B.
+
+Por esse motivo, a exclusão foi modelada como uma **inativação lógica**.
+
+Ao executar a operação:
+
+- `IsActive` passa de `true` para `false`;
+- `DeactivatedAt` recebe a data/hora da inativação;
+- o registro permanece persistido no banco de dados;
+- seus demais dados são preservados.
+
+### Endpoint utilizado
+
+`DELETE /api/BusinessPartners/{id}`
+
+### Identificador utilizado
+
+`78f21006-1bc4-4543-9954-10646b8032f6`
+
+### Resultado esperado
+
+- retorno HTTP `204 No Content`;
+- preservação física do registro;
+- alteração de `IsActive` para `false`;
+- preenchimento de `DeactivatedAt`;
+- manutenção dos demais dados do Business Partner.
+
+### Evidência — Inativação via Swagger
+
+<img width="900" alt="Evidência da inativação de Business Partner via DELETE com respostas 204 e 404 documentadas no Swagger" src="https://github.com/user-attachments/assets/dcfb6760-48be-4579-b17d-0bc7a65bc051" />
+
+A execução do endpoint retornou HTTP `204 No Content`, confirmando o processamento da solicitação de inativação.
+
+### Evidência — Consulta após a inativação
+
+<img width="900" alt="Evidência da consulta do Business Partner após a inativação lógica" src="https://github.com/user-attachments/assets/2e4540db-9f4d-4de5-8b85-593357f46b8d" />
+
+A consulta realizada após a operação retornou HTTP `200 OK`, demonstrando que o Business Partner continua disponível para rastreabilidade histórica.
+
+O retorno apresenta:
+
+- `isActive: false`;
+- `deactivatedAt` preenchido com a data/hora da inativação.
+
+### Evidência — Persistência no SQL Server
+
+<img width="900" alt="Evidência da persistência da inativação do Business Partner no SQL Server" src="https://github.com/user-attachments/assets/301c3201-ce7f-44c5-bf99-e2662960acf6" />
+
+A consulta direta à tabela `dbo.BusinessPartners` confirmou que o registro permanece persistido, apresentando:
+
+- `IsActive = 0`;
+- `DeactivatedAt = 2026-08-26 21:26:37.1372877`;
+- preservação do identificador e dos demais dados cadastrais.
+
+### Resultado obtido
+
+A inativação lógica foi concluída com sucesso.
+
+O Business Partner não foi removido fisicamente do banco de dados, preservando sua rastreabilidade e seu histórico para relacionamentos e operações futuras.
+
+**Resultado:** inativação de Business Partner validada com sucesso de ponta a ponta.
