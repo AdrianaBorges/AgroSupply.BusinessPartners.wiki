@@ -117,3 +117,41 @@ O identificador persistido corresponde ao identificador retornado pela API:
 `8fd0bd67-b9a2-4509-96b5-f334d7c16f34`
 
 **Resultado:** persistência do Business Partner validada com sucesso.
+
+---
+
+## Cenário 3 — Consulta de Business Partner por ID
+
+### Objetivo
+
+Validar a recuperação do Business Partner utilizando o identificador gerado durante sua criação e confirmado posteriormente no banco de dados.
+
+### Endpoint utilizado
+
+`GET /api/BusinessPartners/{id}`
+
+### Identificador utilizado
+
+`8fd0bd67-b9a2-4509-96b5-f334d7c16f34`
+
+### Resultado esperado
+
+- retorno HTTP `200 OK`;
+- localização correta do Business Partner pelo identificador informado;
+- retorno dos mesmos dados persistidos no SQL Server;
+- confirmação de que o registro pode ser recuperado através da API.
+
+### Evidência — Consulta via Swagger
+
+A evidência abaixo demonstra a execução do endpoint `GET /api/BusinessPartners/{id}` utilizando o mesmo identificador validado anteriormente no banco de dados.
+
+<img width="900" alt="Evidência - Consulta de Business Partner por ID via Swagger" src="https://github.com/user-attachments/assets/dcc02c2e-0467-4cef-9fb3-87b9e293053d" />
+
+### Resultado obtido
+
+A requisição foi processada com sucesso, retornando HTTP `200 OK`.
+
+O Business Partner **Campo Verde Distribuidora Ltda** foi localizado pelo identificador informado e os dados retornados correspondem ao registro persistido anteriormente no SQL Server.
+
+**Resultado:** consulta de Business Partner por ID validada com sucesso.
+
