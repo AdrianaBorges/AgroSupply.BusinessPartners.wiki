@@ -145,7 +145,7 @@ Validar a recuperação do Business Partner utilizando o identificador gerado du
 
 A evidência abaixo demonstra a execução do endpoint `GET /api/BusinessPartners/{id}` utilizando o mesmo identificador validado anteriormente no banco de dados.
 
-<img width="900" alt="Evidência - Consulta de Business Partner por ID via Swagger" src="https://github.com/user-attachments/assets/dcc02c2e-0467-4cef-9fb3-87b9e293053d" />
+<img width="900" alt="Evidência da listagem de Business Partners via Swagger" src="https://github.com/user-attachments/assets/dcc02c2e-0467-4cef-9fb3-87b9e293053d" />
 
 ### Resultado obtido
 
@@ -174,4 +174,19 @@ Validar a recuperação da coleção de Business Partners cadastrados e persisti
 - recuperação dos registros persistidos no SQL Server;
 - disponibilização dos dados através da API.
 
+### Evidência — Listagem via Swagger
+
+A evidência abaixo demonstra a execução do endpoint `GET /api/BusinessPartners`, retornando os Business Partners cadastrados e persistidos no SQL Server.
+
+<!-- inserir aqui a imagem da execução do GET /api/BusinessPartners -->
+<img width="1447" height="1206" alt="image" src="https://github.com/user-attachments/assets/1ac8c980-67c0-413d-a615-0f52769f3d0f" />
+
+
+### Resultado obtido
+
+A requisição foi processada com sucesso, retornando HTTP `200 OK`.
+
+A API retornou uma coleção contendo os Business Partners persistidos no banco de dados, confirmando o funcionamento do fluxo de listagem através das camadas da aplicação.
+
+**Resultado:** listagem de Business Partners validada com sucesso.
 
