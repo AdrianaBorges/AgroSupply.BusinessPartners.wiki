@@ -39,20 +39,20 @@ Essa evolução pode ser representada da seguinte forma:
 Na etapa atual, a suíte possui:
 
 | Projeto de Testes | Testes | Resultado |
-|---|---:|---|
-| Domain.Tests | 5 | Aprovados |
-| Application.Tests | 4 | Aprovados |
-| Api.Tests | 3 | Aprovados |
-| **Total** | **12** | **12 aprovados** |
+| --- | ---: | --- |
+| Domain.Tests | 8 | Aprovados |
+| Application.Tests | 6 | Aprovados |
+| Api.Tests | 5 | Aprovados |
+| **Total** | **19** | **19 aprovados** |
 
 A execução completa foi concluída com:
 
-- **12 testes executados**
-- **12 testes aprovados**
+- **19 testes executados**
+- **19 testes aprovados**
 - **0 testes com falha**
 - **0 testes ignorados**
 
-<img width="1000" alt="Execução da suíte automatizada com 12 testes aprovados" src="https://github.com/user-attachments/assets/7eeacf45-1442-46e4-a9e7-60d30be4621b" />
+<img width="900" alt="Execução da suíte automatizada com 19 testes aprovados" src="https://github.com/user-attachments/assets/06bb6067-eeb4-46d2-9cb8-f3e5d3df6100" />
 
 ### Resultado
 
@@ -62,4 +62,8 @@ Nesta evolução, a camada de API passou a contar também com a validação auto
 
 `POST → 201 Created → ID → GET → 200 OK`
 
-A execução confirma que as regras de domínio, os casos de uso da aplicação e os comportamentos atualmente implementados através da API permanecem íntegros após a evolução da solução.
+A evolução da suíte acompanha diretamente a evolução funcional da aplicação.
+
+Nesta etapa, a implementação da atualização de Business Partners ampliou a cobertura automatizada nas camadas de domínio, aplicação e API, incluindo a alteração dos dados da entidade, o tratamento de Business Partner inexistente e os comportamentos HTTP `200 OK` e `404 Not Found`.
+
+Os testes continuam sendo incorporados durante o desenvolvimento das funcionalidades, mantendo a validação automatizada como parte do processo de construção da solução.
