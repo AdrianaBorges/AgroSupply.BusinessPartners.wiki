@@ -39,20 +39,20 @@ Essa evolução pode ser representada da seguinte forma:
 Na etapa atual, a suíte possui:
 
 | Projeto de Testes | Testes | Resultado |
-| --- | ---: | --- |
+|---|---:|---|
 | Domain.Tests | 5 | Aprovados |
-| Application.Tests | 3 | Aprovados |
-| Api.Tests | 2 | Aprovados |
-| **Total** | **10** | **10 aprovados** |
+| Application.Tests | 4 | Aprovados |
+| Api.Tests | 3 | Aprovados |
+| **Total** | **12** | **12 aprovados** |
 
 A execução completa foi concluída com:
 
-- **10 testes executados**
-- **10 testes aprovados**
+- **12 testes executados**
+- **12 testes aprovados**
 - **0 testes com falha**
 - **0 testes ignorados**
 
-<img width="1000" alt="Execução dos testes automatizados" src="https://github.com/user-attachments/assets/62dfe45f-7093-411d-9f9d-d8b10bb2c98c" />
+<img width="1000" alt="Execução da suíte automatizada com 12 testes aprovados" src="https://github.com/user-attachments/assets/7eeacf45-1442-46e4-a9e7-60d30be4621b" />
 
 ### Resultado
 
