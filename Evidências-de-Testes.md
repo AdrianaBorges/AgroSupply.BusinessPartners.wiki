@@ -179,8 +179,7 @@ Validar a recuperação da coleção de Business Partners cadastrados e persisti
 A evidência abaixo demonstra a execução do endpoint `GET /api/BusinessPartners`, retornando os Business Partners cadastrados e persistidos no SQL Server.
 
 <!-- inserir aqui a imagem da execução do GET /api/BusinessPartners -->
-<img width="1447" height="1206" alt="image" src="https://github.com/user-attachments/assets/1ac8c980-67c0-413d-a615-0f52769f3d0f" />
-
+<img width="950" alt="Evidência da listagem de Business Partners via Swagger" src="https://github.com/user-attachments/assets/1ac8c980-67c0-413d-a615-0f52769f3d0f" />
 
 ### Resultado obtido
 
