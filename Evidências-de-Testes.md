@@ -155,3 +155,23 @@ O Business Partner **Campo Verde Distribuidora Ltda** foi localizado pelo identi
 
 **Resultado:** consulta de Business Partner por ID validada com sucesso.
 
+---
+
+## Cenário 4 — Listagem de Business Partners
+
+### Objetivo
+
+Validar a recuperação da coleção de Business Partners cadastrados e persistidos no banco de dados através da API.
+
+### Endpoint utilizado
+
+`GET /api/BusinessPartners`
+
+### Resultado esperado
+
+- retorno HTTP `200 OK`;
+- retorno de uma coleção de Business Partners;
+- recuperação dos registros persistidos no SQL Server;
+- disponibilização dos dados através da API.
+
+
