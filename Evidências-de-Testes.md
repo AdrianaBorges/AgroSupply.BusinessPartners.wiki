@@ -377,6 +377,8 @@ A suíte completa encontra-se atualmente em:
 0 ignorados
 ```
 
+
+
 Com a conclusão dos cenários funcionais de consulta, atualização e remoção de `PhoneNumber`, o CRUD atualmente implementado para telefones encontra-se validado tanto por **testes automatizados** quanto por **evidências funcionais de ponta a ponta**.
 
 **Resultado geral: 53 testes automatizados aprovados e fluxos funcionais do BusinessPartner e PhoneNumber validados com sucesso.**
