@@ -1,0 +1,39 @@
+# Evidências Funcionais - B2B
+
+Esta página reúne as evidências funcionais da evolução B2B do projeto, demonstrando a criação, persistência e consulta de relacionamentos comerciais entre parceiros de negócio.
+
+## 1. Criação do relacionamento comercial
+
+O endpoint `POST /api/business-relationships` permite estabelecer uma relação comercial entre dois parceiros ativos, representando os papéis de fornecedor (`Supplier`) e comprador (`Buyer`).
+
+**Resultado esperado:** `201 Created`
+
+<img width="900" alt="Criação de relacionamento B2B - 201 Created" src="https://github.com/user-attachments/assets/4a4641ba-d773-4303-adb4-0ebcaab88ad0" />
+
+---
+
+## 2. Persistência no banco de dados
+
+Após a criação, o relacionamento é persistido na tabela `BusinessRelationships`, mantendo os identificadores do fornecedor e comprador, status e datas de controle.
+
+<img width="900" alt="Persistência do relacionamento B2B" src="https://github.com/user-attachments/assets/9383251e-e6c9-4f62-88ad-9e14e2251dc2" />
+
+---
+
+## 3. Consulta do relacionamento
+
+O endpoint `GET /api/business-relationships/{id}` permite recuperar um relacionamento comercial existente.
+
+**Resultado esperado:** `200 OK`
+
+<img width="900" alt="Consulta de relacionamento B2B - 200 OK" src="https://github.com/user-attachments/assets/04ec503f-5bb3-41c9-8e9e-1aa4613d7000" />
+
+---
+
+## 4. Consulta de relacionamento inexistente
+
+Quando o identificador informado não corresponde a um relacionamento existente, a API retorna corretamente:
+
+**Resultado esperado:** `404 Not Found`
+
+<img width="900" alt="Relacionamento B2B inexistente - 404 Not Found" src="https://github.com/user-attachments/assets/bfee9a56-7cda-4795-aa0b-fe4fc9f18e48" />
