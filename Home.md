@@ -299,3 +299,16 @@ Swagger / OpenAPI
 ```
 
 O projeto mantém como princípio entregar não apenas uma API funcional, mas uma solução compreensível, testável, documentada e proporcional ao escopo do desafio.
+
+
+<img width="1441" height="1422" alt="image" src="https://github.com/user-attachments/assets/4a4641ba-d773-4303-adb4-0ebcaab88ad0" />
+
+<img width="1912" height="940" alt="image" src="https://github.com/user-attachments/assets/9383251e-e6c9-4f62-88ad-9e14e2251dc2" />
+
+<img width="1432" height="1032" alt="image" src="https://github.com/user-attachments/assets/04ec503f-5bb3-41c9-8e9e-1aa4613d7000" />
+
+
+<img width="1432" height="1022" alt="image" src="https://github.com/user-attachments/assets/bfee9a56-7cda-4795-aa0b-fe4fc9f18e48" />
+
+
+
