@@ -27,7 +27,9 @@ Atualmente são expostas as seguintes operações:
 
 ### Evidência
 
-> Inserir aqui a evidência geral do Swagger contendo os endpoints documentados.
+<img width="900" alt="Evidência da documentação Swagger/OpenAPI com os endpoints e schemas disponibilizados pela API AgroSupply.BusinessPartners" src="https://github.com/user-attachments/assets/2f079047-36ed-465a-a369-05530df0458a" />
+
+<img width="900" alt="Evidência da documentação do endpoint de criação de Business Partner no Swagger, apresentando contrato de entrada e respostas HTTP 201 Created e 400 Bad Request" src="https://github.com/user-attachments/assets/342b2d18-0d45-4c7e-b2e9-79666627920c" />
 
 ---
 
