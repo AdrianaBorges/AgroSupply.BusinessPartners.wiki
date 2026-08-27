@@ -30,7 +30,7 @@ A evolução adotada pode ser representada por:
 
 `Domain → Domain.Tests → Application → Application.Tests → API → Api.Tests`
 
-A suíte também acompanha as evoluções funcionais incorporadas ao projeto. Além da atualização cadastral e da inativação lógica de Business Partners, a cobertura passou a contemplar a associação de números de telefone e o relacionamento **1:N** entre `BusinessPartner` e `PhoneNumber`.
+A suíte também acompanha as evoluções funcionais incorporadas ao projeto. Além da atualização cadastral, da inativação lógica e da associação de números de telefone, a cobertura passou a contemplar o CRUD dos telefones pertencentes ao agregado `BusinessPartner`.
 
 ---
 
@@ -40,21 +40,21 @@ Na etapa atual, os testes estão distribuídos da seguinte forma:
 
 | Projeto de Testes | Testes | Resultado |
 | --- | ---: | --- |
-| Domain.Tests | 17 | Aprovados |
-| Application.Tests | 10 | Aprovados |
-| Api.Tests | 9 | Aprovados |
-| **Total** | **36** | **36 aprovados** |
+| Domain.Tests | 22 | Aprovados |
+| Application.Tests | 16 | Aprovados |
+| Api.Tests | 15 | Aprovados |
+| **Total** | **53** | **53 aprovados** |
 
 A execução completa apresenta:
 
-- **36 testes executados**
-- **36 testes aprovados**
+- **53 testes executados**
+- **53 testes aprovados**
 - **0 testes com falha**
 - **0 testes ignorados**
 
 ### Evidência da execução
 
-<img width="900" alt="Evidência da execução automatizada com 36 testes aprovados e nenhuma falha" src="https://github.com/user-attachments/assets/083ee4bd-cb6c-4bca-a3fb-92eb4392f033" />
+<img width="900" alt="Evidência da execução automatizada com 53 testes aprovados e nenhuma falha" src="https://github.com/user-attachments/assets/1df00e82-6a9b-41fe-8751-44449273d1d5" />
 
 ---
 
@@ -76,7 +76,11 @@ Os testes de domínio verificam regras e comportamentos das entidades `BusinessP
 - validação dos dados obrigatórios do telefone;
 - inclusão de telefone no Business Partner;
 - associação de múltiplos telefones ao mesmo Business Partner;
-- preservação do tipo e número do telefone associado.
+- consulta de telefone associado;
+- atualização de telefone;
+- remoção de telefone;
+- preservação do relacionamento **1:N** entre `BusinessPartner` e `PhoneNumber`;
+- utilização dos tipos `Mobile`, `Residential` e `Commercial`.
 
 ### Aplicação
 
@@ -88,12 +92,21 @@ Os testes da camada de aplicação validam os casos de uso implementados para:
 - atualização cadastral;
 - inativação lógica;
 - inclusão de telefone em Business Partner existente;
+- consulta de telefone associado;
+- atualização de telefone;
+- remoção de telefone;
 - tratamento de identificadores inexistentes nos fluxos aplicáveis;
 - orquestração entre as regras de domínio e a persistência.
 
+A camada de aplicação utiliza a abstração:
+
+`IBusinessPartnerRepository`
+
+mantendo os casos de uso independentes da implementação concreta de persistência.
+
 ### API
 
-Os testes da API validam os principais contratos HTTP disponibilizados pela aplicação, incluindo:
+Os testes da API validam os contratos HTTP disponibilizados pela aplicação, incluindo:
 
 - criação de Business Partner;
 - recuperação por identificador;
@@ -101,7 +114,10 @@ Os testes da API validam os principais contratos HTTP disponibilizados pela apli
 - atualização;
 - inativação;
 - inclusão de telefone;
-- retorno `404 Not Found` para registros inexistentes;
+- consulta de telefone;
+- atualização de telefone;
+- remoção de telefone;
+- retorno `404 Not Found` para recursos inexistentes;
 - recuperação dos telefones associados ao Business Partner;
 - preservação do registro após a inativação lógica.
 
@@ -115,40 +131,108 @@ A inativação também é validada de ponta a ponta:
 
 Esse cenário confirma que a operação não realiza exclusão física do Business Partner.
 
-A associação de telefone também passou a fazer parte da cobertura automatizada:
+---
+
+## CRUD de Telefones
+
+A cobertura automatizada foi ampliada para contemplar as operações de manutenção dos números de telefone pertencentes ao `BusinessPartner`.
+
+Os seguintes contratos são validados:
+
+| Método | Endpoint | Finalidade |
+| --- | --- | --- |
+| POST | `/api/BusinessPartners/{id}/phone-numbers` | Adicionar telefone |
+| GET | `/api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}` | Consultar telefone |
+| PUT | `/api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}` | Atualizar telefone |
+| DELETE | `/api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}` | Remover telefone |
+
+A associação de telefone é validada através do fluxo:
 
 `POST PhoneNumber → 200 OK → PhoneNumber associado ao BusinessPartner`
 
-O fluxo contempla tanto a inclusão de telefone em um Business Partner existente quanto o retorno `404 Not Found` quando o identificador informado não corresponde a um registro existente.
+Também são validados os cenários em que o Business Partner ou o telefone solicitado não existe, garantindo o retorno adequado de:
+
+`404 Not Found`
+
+---
+
+## Validação da Remoção de Telefone
+
+A remoção de `PhoneNumber` possui cobertura de ponta a ponta.
+
+O cenário positivo valida:
+
+`DELETE PhoneNumber → 204 No Content → GET PhoneNumber → 404 Not Found`
+
+Dessa forma, o teste verifica não apenas o código HTTP retornado pela operação de exclusão, mas também confirma que o telefone deixou efetivamente de existir na persistência.
+
+Durante a implementação desse cenário, os testes identificaram um comportamento relacionado ao rompimento da associação obrigatória entre `BusinessPartner` e `PhoneNumber`.
+
+A configuração de persistência foi ajustada para:
+
+```csharp
+DeleteBehavior.ClientCascade
+```
+
+A decisão permite que a remoção da entidade dependente seja corretamente tratada pelo Entity Framework Core quando o telefone é removido da coleção do agregado.
+
+A justificativa arquitetural e os detalhes dessa escolha estão registrados na página **Decisões Técnicas — Persistência e Remoção de Telefones**.
+
+Após o ajuste, o teste passou a ser executado com sucesso e a suíte completa permaneceu sem regressões.
 
 ---
 
 ## Evolução da Cobertura
 
-A inclusão da entidade `PhoneNumber` e do relacionamento **1:N** com `BusinessPartner` ampliou a cobertura automatizada nas camadas de domínio, aplicação e API.
+A suíte de testes vem crescendo juntamente com as funcionalidades implementadas.
 
-A suíte evoluiu de:
+A evolução registrada até o momento é:
 
-`26 testes → 36 testes`
+`26 testes → 36 testes → 53 testes`
+
+A primeira ampliação acompanhou a inclusão da entidade `PhoneNumber` e do relacionamento **1:N** com `BusinessPartner`.
+
+A evolução de **36 para 53 testes** acompanhou a implementação do CRUD dos telefones e ampliou a cobertura nas três camadas da solução.
 
 A nova cobertura protege comportamentos relacionados a:
 
-- criação e validação de PhoneNumber;
-- associação de telefones ao agregado `BusinessPartner`;
-- associação de múltiplos telefones;
-- caso de uso de inclusão de telefone;
-- fluxo positivo da inclusão através da API;
-- tratamento de Business Partner inexistente.
+- consulta de telefone associado;
+- atualização dos dados do telefone;
+- remoção de telefone;
+- inexistência do telefone solicitado;
+- manutenção do relacionamento com o agregado;
+- comportamento HTTP das novas operações;
+- persistência efetiva da remoção;
+- estratégia de remoção da entidade dependente através do Entity Framework Core.
 
 Essa evolução mantém o mesmo princípio adotado desde o início do projeto: novas responsabilidades são acompanhadas por novos testes automatizados antes do avanço para as próximas funcionalidades.
 
 ---
 
+## Execução dos Testes
+
+A suíte completa pode ser executada a partir da raiz da solução através de:
+
+```bash
+dotnet test
+```
+
+O resultado atual é:
+
+```text
+53 testes executados
+53 testes aprovados
+0 testes com falha
+0 testes ignorados
+```
+
+---
+
 ## Resultado
 
-Todos os **36 testes automatizados** implementados até esta etapa foram executados com sucesso.
+Todos os **53 testes automatizados** implementados até esta etapa foram executados com sucesso.
 
-A suíte atual valida não apenas os retornos HTTP, mas também regras de negócio importantes da solução, incluindo atualização cadastral, inativação lógica e associação de números de telefone.
+A suíte valida regras de domínio, casos de uso e contratos HTTP, incluindo atualização cadastral, inativação lógica, relacionamento **1:N** e manutenção dos números de telefone.
 
 A decisão de preservar o Business Partner após sua inativação continua protegida por testes automatizados, garantindo que o registro permaneça disponível para rastreabilidade histórica com:
 
@@ -160,9 +244,13 @@ A evolução relacionada aos telefones também está protegida pela suíte, gara
 
 - os números de telefone sejam associados através do agregado `BusinessPartner`;
 - múltiplos telefones possam pertencer ao mesmo Business Partner;
-- os dados do telefone sejam preservados;
-- a API trate corretamente tanto o fluxo positivo quanto a inexistência do Business Partner.
+- os tipos `Mobile`, `Residential` e `Commercial` sejam representados pelo domínio;
+- telefones possam ser consultados individualmente;
+- seus dados possam ser atualizados;
+- telefones possam ser removidos;
+- a remoção seja efetivamente refletida na persistência;
+- a API trate corretamente tanto os fluxos positivos quanto recursos inexistentes.
 
 A cobertura continuará evoluindo juntamente com as próximas funcionalidades, mantendo os testes automatizados como parte integrante do processo de desenvolvimento da solução.
 
-**Resultado: 36 testes executados, 36 aprovados e nenhuma falha.**
+**Resultado: 53 testes executados, 53 aprovados e nenhuma falha.**
