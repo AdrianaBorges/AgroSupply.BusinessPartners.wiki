@@ -10,7 +10,7 @@ A especificação técnica completa e interativa dos endpoints é disponibilizad
 
 ## Visão Geral
 
-Atualmente a API disponibiliza seis operações:
+Atualmente a API disponibiliza nove operações:
 
 | Método | Endpoint | Finalidade | Sucesso |
 | --- | --- | --- | --- |
@@ -20,10 +20,15 @@ Atualmente a API disponibiliza seis operações:
 | PUT | `/api/BusinessPartners/{id}` | Atualizar Business Partner | `200 OK` |
 | DELETE | `/api/BusinessPartners/{id}` | Inativar Business Partner | `204 No Content` |
 | POST | `/api/BusinessPartners/{id}/phone-numbers` | Associar telefone ao Business Partner | `200 OK` |
+| GET | `/api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}` | Consultar telefone | `200 OK` |
+| PUT | `/api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}` | Atualizar telefone | `200 OK` |
+| DELETE | `/api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}` | Remover telefone | `204 No Content` |
 
 Os endpoints estão concentrados no:
 
 `BusinessPartnersController`
+
+A estrutura das rotas de telefone representa `PhoneNumber` como um recurso pertencente ao `BusinessPartner`, refletindo o relacionamento **1:N** definido no domínio.
 
 ---
 
@@ -202,11 +207,13 @@ Exemplo:
 
 O campo `type` utiliza o enum `PhoneNumberType`.
 
-| Valor | Tipo |
-| ---: | --- |
-| `1` | Mobile |
-| `2` | Landline |
-| `3` | Other |
+| Valor | Tipo | Representação funcional |
+| ---: | --- | --- |
+| `1` | `Mobile` | Celular |
+| `2` | `Residential` | Residencial |
+| `3` | `Commercial` | Comercial |
+
+A nomenclatura técnica permanece em inglês, enquanto os três valores representam os tipos definidos pelo modelo funcional da aplicação.
 
 ### Respostas
 
@@ -216,7 +223,135 @@ O campo `type` utiliza o enum `PhoneNumberType`.
 | `400 Bad Request` | Dados da requisição inválidos |
 | `404 Not Found` | Business Partner não encontrado |
 
-Após a operação, o telefone passa a fazer parte da coleção `PhoneNumbers` do Business Partner e é persistido através do relacionamento 1:N.
+Após a operação, o telefone passa a fazer parte da coleção `PhoneNumbers` do Business Partner e é persistido através do relacionamento **1:N**.
+
+---
+
+## Consultar Telefone
+
+### Endpoint
+
+```http
+GET /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+```
+
+A operação recupera um telefone específico pertencente ao Business Partner informado.
+
+Os parâmetros `id` e `phoneNumberId` utilizam identificadores no formato `Guid`.
+
+### Respostas
+
+| Código | Resultado |
+| ---: | --- |
+| `200 OK` | Telefone encontrado |
+| `404 Not Found` | Business Partner ou telefone não encontrado |
+
+Quando localizado, o recurso retornado contém:
+
+```json
+{
+  "id": "7dbe9e4d-d074-4f73-a62d-56cceacda31d",
+  "type": 1,
+  "number": "21999999999"
+}
+```
+
+A consulta é realizada dentro do contexto do agregado `BusinessPartner`, preservando a associação entre as entidades.
+
+---
+
+## Atualizar Telefone
+
+### Endpoint
+
+```http
+PUT /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+```
+
+A operação atualiza o tipo e o número de um telefone pertencente ao Business Partner.
+
+### Contrato
+
+A requisição utiliza:
+
+`UpdatePhoneNumberRequest`
+
+Exemplo:
+
+```json
+{
+  "type": 2,
+  "number": "2133334444"
+}
+```
+
+Nesse exemplo, o telefone passa a ser classificado como `Residential`.
+
+### Respostas
+
+| Código | Resultado |
+| ---: | --- |
+| `200 OK` | Telefone atualizado |
+| `400 Bad Request` | Dados da requisição inválidos |
+| `404 Not Found` | Business Partner ou telefone não encontrado |
+
+A atualização é delegada ao agregado `BusinessPartner`, que localiza o telefone correspondente e solicita à própria entidade `PhoneNumber` a atualização de seu estado.
+
+---
+
+## Remover Telefone
+
+### Endpoint
+
+```http
+DELETE /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+```
+
+Diferentemente da operação `DELETE` aplicada ao `BusinessPartner`, a remoção de `PhoneNumber` representa uma **exclusão física da entidade dependente**.
+
+### Respostas
+
+| Código | Resultado |
+| ---: | --- |
+| `204 No Content` | Telefone removido |
+| `404 Not Found` | Business Partner ou telefone não encontrado |
+
+Após uma remoção bem-sucedida, uma consulta ao mesmo telefone retorna:
+
+```http
+404 Not Found
+```
+
+O comportamento é protegido por teste automatizado de integração, garantindo que a remoção seja efetivamente refletida na persistência.
+
+A estratégia utilizada pelo Entity Framework Core para persistir essa operação está documentada na página **Decisões Técnicas — Persistência e Remoção de Telefones**.
+
+---
+
+## CRUD das Entidades
+
+Com a evolução dos endpoints de telefone, as duas entidades principais da proposta possuem operações de manutenção através da API.
+
+### BusinessPartner
+
+```text
+POST    /api/BusinessPartners
+GET     /api/BusinessPartners
+GET     /api/BusinessPartners/{id}
+PUT     /api/BusinessPartners/{id}
+DELETE  /api/BusinessPartners/{id}
+```
+
+### PhoneNumber
+
+```text
+POST    /api/BusinessPartners/{id}/phone-numbers
+GET     /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+PUT     /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+DELETE  /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+```
+
+`PhoneNumber` permanece modelado como parte do agregado `BusinessPartner`. Por esse motivo, suas rotas permanecem subordinadas ao identificador do Business Partner ao qual pertence.
 
 ---
 
@@ -232,7 +367,8 @@ Contracts
 └── BusinessPartners
     ├── CreateBusinessPartnerRequest
     ├── UpdateBusinessPartnerRequest
-    └── AddPhoneNumberRequest
+    ├── AddPhoneNumberRequest
+    └── UpdatePhoneNumberRequest
 ```
 
 Essa separação evita utilizar diretamente as entidades de domínio como modelos de entrada HTTP.
@@ -247,11 +383,11 @@ A API utiliza códigos HTTP de acordo com o resultado das operações.
 
 | Código | Significado | Utilização |
 | ---: | --- | --- |
-| `200` | OK | Consulta, atualização e associação de telefone |
+| `200` | OK | Consultas, atualizações e associação de telefone |
 | `201` | Created | Criação de Business Partner |
-| `204` | No Content | Inativação realizada |
+| `204` | No Content | Inativação de Business Partner e remoção de telefone |
 | `400` | Bad Request | Requisição inválida |
-| `404` | Not Found | Business Partner não encontrado |
+| `404` | Not Found | Business Partner ou telefone não encontrado |
 
 Os códigos esperados também são declarados nos endpoints através de `ProducesResponseType`, permitindo que façam parte da especificação OpenAPI gerada pela aplicação.
 
@@ -281,6 +417,8 @@ A documentação gerada apresenta:
 - códigos HTTP esperados.
 
 Os comentários XML presentes no código são incorporados automaticamente à especificação OpenAPI.
+
+Com a evolução do CRUD de `PhoneNumber`, o Swagger passa a apresentar também as operações de consulta, atualização e remoção de telefones.
 
 Mais detalhes sobre essa configuração estão disponíveis na página **Documentação da API — Swagger e OpenAPI** desta Wiki.
 
@@ -313,6 +451,22 @@ O Controller permanece responsável pelo contrato HTTP, enquanto os casos de uso
 
 Essa separação evita concentrar regras de negócio na camada de apresentação da API.
 
+No CRUD de telefones, essa divisão permanece explícita:
+
+```text
+Controller
+    ↓
+PhoneNumber Use Case
+    ↓
+BusinessPartner
+    ↓
+PhoneNumber
+    ↓
+Repository
+```
+
+A Application coordena o fluxo sem depender diretamente do Entity Framework Core.
+
 ---
 
 ## Testes dos Endpoints
@@ -330,11 +484,15 @@ Entre os cenários cobertos estão:
 - inativação lógica;
 - consulta após inativação;
 - associação de telefone;
-- retorno `404 Not Found` para identificadores inexistentes.
+- consulta de telefone;
+- atualização de telefone;
+- remoção de telefone;
+- confirmação da remoção através de consulta posterior;
+- retorno `404 Not Found` para recursos inexistentes.
 
-Atualmente o projeto `Api.Tests` possui **9 testes automatizados**, todos aprovados.
+Atualmente o projeto `Api.Tests` possui **15 testes automatizados**, todos aprovados.
 
-A suíte completa da solução possui **36 testes aprovados**.
+A suíte completa da solução possui **53 testes aprovados**, sem falhas.
 
 ---
 
@@ -342,7 +500,7 @@ A suíte completa da solução possui **36 testes aprovados**.
 
 Os contratos HTTP foram mantidos simples e alinhados às responsabilidades da aplicação.
 
-A API disponibiliza operações para todo o fluxo implementado no desafio:
+A API disponibiliza atualmente o seguinte fluxo para Business Partners:
 
 ```text
 Criar
@@ -358,4 +516,20 @@ Associar Telefone
 Inativar
 ```
 
+Os telefones associados possuem seu próprio ciclo de manutenção dentro do agregado:
+
+```text
+Adicionar
+   ↓
+Consultar
+   ↓
+Atualizar
+   ↓
+Remover
+```
+
+Dessa forma, a solução disponibiliza operações de CRUD para as duas entidades principais, preservando o relacionamento **1:N** entre `BusinessPartner` e `PhoneNumber`.
+
 A documentação detalhada permanece integrada ao código através de Swagger/OpenAPI, enquanto esta página fornece uma visão funcional dos recursos disponibilizados pela aplicação.
+
+**Estado atual: 9 operações REST documentadas e 53 testes automatizados aprovados.**
