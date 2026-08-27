@@ -78,7 +78,10 @@ Conceitos de **Domain-Driven Design (DDD)** foram utilizados para manter os comp
 
 - atualização cadastral;
 - inativação;
-- associação de números de telefone.
+- inclusão de números de telefone;
+- consulta de telefone;
+- atualização de telefone;
+- remoção de telefone.
 
 ### Motivação
 
@@ -94,12 +97,17 @@ O domínio possui comportamento próprio sem introduzir uma estrutura DDD excess
 
 `BusinessPartner` foi modelado como o principal ponto de controle das operações relacionadas ao parceiro de negócios.
 
-O relacionamento com telefone ocorre através de:
+Os telefones pertencem ao contexto desse agregado.
+
+Conceitualmente:
 
 ```text
 BusinessPartner
       │
-      └── AddPhoneNumber(...)
+      ├── AddPhoneNumber(...)
+      ├── GetPhoneNumber(...)
+      ├── UpdatePhoneNumber(...)
+      └── RemovePhoneNumber(...)
                 │
                 ▼
            PhoneNumber
@@ -107,11 +115,15 @@ BusinessPartner
 
 ### Motivação
 
-A associação de um telefone pertence ao contexto do Business Partner e deve ocorrer através de um comportamento explícito do domínio.
+As operações de telefone pertencem ao contexto do Business Partner e devem ocorrer através de comportamentos explícitos do domínio.
+
+A evolução para consulta, atualização e remoção de telefone não justificava transformar `PhoneNumber` em um agregado independente.
 
 ### Resultado
 
-Componentes externos não precisam manipular diretamente a coleção de telefones para realizar a associação.
+Componentes externos não manipulam diretamente a coleção de telefones.
+
+Mesmo com a evolução para o CRUD completo de `PhoneNumber`, o `BusinessPartner` permanece como entidade principal do agregado.
 
 ---
 
@@ -148,22 +160,60 @@ O tipo de telefone é representado por:
 com os valores:
 
 ```text
-Mobile
-Landline
-Other
+Mobile = 1
+Residential = 2
+Commercial = 3
 ```
+
+Funcionalmente:
+
+| Valor | Tipo técnico | Representação |
+| ---: | --- | --- |
+| `1` | `Mobile` | Celular |
+| `2` | `Residential` | Residencial |
+| `3` | `Commercial` | Comercial |
 
 ### Motivação
 
 Evitar valores arbitrários ou strings espalhadas pela aplicação para representar um conceito conhecido pelo domínio.
 
+A nomenclatura técnica foi mantida em inglês e alinhada aos tipos funcionais suportados pela solução.
+
 ### Resultado
 
-O contrato permanece explícito e limitado aos valores suportados pela solução.
+O contrato permanece explícito e limitado aos valores suportados pelo domínio.
 
 ---
 
-## Inativação Lógica
+## Encapsulamento das Entidades
+
+As entidades utilizam setters privados e comportamentos explícitos para proteger alterações de estado.
+
+Em `PhoneNumber`, por exemplo:
+
+```csharp
+public Guid Id { get; private set; }
+
+public PhoneNumberType Type { get; private set; }
+
+public string Number { get; private set; }
+```
+
+A atualização é realizada através de comportamento da própria entidade, em vez da exposição pública dos setters.
+
+A coleção de telefones do `BusinessPartner` também não é exposta para manipulação indiscriminada.
+
+### Motivação
+
+Evitar que componentes externos alterem diretamente o estado das entidades ou a composição do agregado.
+
+### Resultado
+
+Inclusão, atualização e remoção passam por comportamentos explícitos do domínio.
+
+---
+
+## Inativação Lógica de BusinessPartner
 
 A operação de remoção de Business Partner não realiza exclusão física.
 
@@ -192,21 +242,124 @@ mas o registro continua disponível para consulta após sua inativação.
 
 ---
 
-## DeleteBehavior.Restrict
+## Remoção Física de PhoneNumber
 
-O relacionamento entre Business Partner e seus telefones utiliza:
+A estratégia de remoção de `PhoneNumber` é diferente da utilizada para `BusinessPartner`.
 
-`DeleteBehavior.Restrict`
+Quando um telefone é explicitamente removido do agregado:
+
+```text
+BusinessPartner.RemovePhoneNumber(phoneNumberId)
+```
+
+a intenção é que a entidade dependente deixe de existir.
 
 ### Motivação
 
-Evitar exclusões físicas automáticas em cascata.
+A preservação histórica exigida para o Business Partner não implica que um telefone removido de sua coleção precise permanecer como registro ativo e sem associação.
 
-Essa decisão é coerente com a estratégia de inativação lógica adotada para Business Partner.
+Como `PhoneNumber` possui uma relação obrigatória com `BusinessPartner`, sua remoção do agregado representa sua exclusão.
 
 ### Resultado
 
-A persistência não elimina automaticamente os telefones associados caso seja realizada uma tentativa de exclusão física do registro principal.
+A solução diferencia explicitamente:
+
+| Entidade | Operação DELETE |
+| --- | --- |
+| `BusinessPartner` | Inativação lógica |
+| `PhoneNumber` | Remoção física |
+
+Uma consulta ao telefone após sua remoção retorna `404 Not Found`.
+
+---
+
+## DeleteBehavior.ClientCascade
+
+O relacionamento entre `BusinessPartner` e `PhoneNumber` utiliza:
+
+`DeleteBehavior.ClientCascade`
+
+Essa configuração substituiu a configuração inicial:
+
+`DeleteBehavior.Restrict`
+
+### Contexto da Decisão
+
+Durante a implementação do fluxo de remoção de telefone, o domínio removia corretamente o `PhoneNumber` da coleção do `BusinessPartner`.
+
+Entretanto, ao executar `SaveChangesAsync`, o Entity Framework Core identificava que uma relação obrigatória havia sido rompida.
+
+Como a chave estrangeira `BusinessPartnerId` é obrigatória e não pode receber `null`, a configuração `Restrict` resultava em uma `InvalidOperationException`.
+
+O problema foi identificado através do teste automatizado do endpoint de remoção.
+
+### Motivação
+
+Era necessário permitir que o Entity Framework Core interpretasse corretamente a remoção da entidade dependente da coleção do agregado sem introduzir lógica específica de EF Core no domínio.
+
+A configuração foi alterada para:
+
+```csharp
+DeleteBehavior.ClientCascade
+```
+
+### Resultado
+
+Quando o `BusinessPartner` e seus telefones estão carregados e rastreados pelo contexto, o Entity Framework Core consegue refletir corretamente a remoção da entidade dependente durante a persistência.
+
+Conceitualmente:
+
+```text
+BusinessPartner + PhoneNumbers
+            │
+            ▼
+RemovePhoneNumber(...)
+            │
+            ▼
+PhoneNumber removido da coleção
+            │
+            ▼
+EF Core Change Tracking
+            │
+            ▼
+DELETE em PhoneNumbers
+```
+
+A decisão permanece restrita à camada Infrastructure.
+
+O domínio continua sem conhecer `DbContext`, estados do Entity Framework Core ou estratégias de cascade.
+
+---
+
+## ClientCascade em vez de Cascade no Banco
+
+A utilização de `DeleteBehavior.ClientCascade` foi escolhida de forma intencional.
+
+Ela permite que o Entity Framework Core trate a remoção das entidades dependentes que estão carregadas e rastreadas pelo contexto, sem delegar ao SQL Server uma exclusão automática indiscriminada do relacionamento.
+
+### Motivação
+
+A aplicação não possui uma regra de exclusão física de `BusinessPartner`.
+
+Business Partners são inativados logicamente.
+
+Portanto, não havia necessidade de introduzir uma estratégia de cascade delete físico do agregado no banco apenas para suportar a remoção individual de telefones.
+
+### Resultado
+
+As duas regras permanecem distintas:
+
+```text
+BusinessPartner
+      │
+      └── Inativação lógica
+
+PhoneNumber
+      │
+      └── Remoção física explícita
+```
+
+A Infrastructure é responsável por traduzir corretamente essas intenções para a persistência.
 
 ---
 
@@ -229,6 +382,26 @@ Permitir que os casos de uso dependam de uma abstração da persistência, e nã
 A camada Application não precisa conhecer `DbContext`, SQL Server ou detalhes específicos do mecanismo de persistência.
 
 Também é possível testar os casos de uso utilizando implementações controladas do repositório.
+
+---
+
+## Não Criação de PhoneNumberRepository
+
+Mesmo após a evolução para consulta, atualização e remoção de telefones, não foi criado um repositório específico para `PhoneNumber`.
+
+### Motivação
+
+`PhoneNumber` continua pertencendo ao agregado `BusinessPartner`.
+
+Criar um `PhoneNumberRepository` apenas porque a entidade passou a possuir mais operações introduziria uma nova abstração sem necessidade concreta e enfraqueceria a fronteira definida para o agregado.
+
+### Resultado
+
+As operações de telefone continuam sendo realizadas a partir do `BusinessPartner` carregado através de:
+
+`IBusinessPartnerRepository`
+
+Essa decisão preserva o modelo arquitetural sem adicionar complexidade artificial.
 
 ---
 
@@ -287,11 +460,13 @@ Permitir que alterações estruturais do banco acompanhem o código-fonte e poss
 
 A estrutura necessária para execução da aplicação pode ser criada e atualizada sem depender de scripts manuais isolados.
 
+A alteração para `DeleteBehavior.ClientCascade` está relacionada ao comportamento do Entity Framework Core para entidades rastreadas e não exigiu a introdução de uma nova estrutura funcional no modelo de dados.
+
 ---
 
 ## Casos de Uso Explícitos
 
-As principais operações possuem casos de uso específicos:
+As operações possuem casos de uso específicos:
 
 ```text
 CreateBusinessPartnerUseCase
@@ -300,11 +475,16 @@ GetAllBusinessPartnersUseCase
 UpdateBusinessPartnerUseCase
 DeactivateBusinessPartnerUseCase
 AddPhoneNumberToBusinessPartnerUseCase
+GetPhoneNumberFromBusinessPartnerUseCase
+UpdatePhoneNumberFromBusinessPartnerUseCase
+RemovePhoneNumberFromBusinessPartnerUseCase
 ```
 
 ### Motivação
 
 Manter a coordenação das operações fora dos Controllers e explicitar as ações suportadas pela aplicação.
+
+A evolução do CRUD de telefones seguiu o mesmo padrão já utilizado nas operações de Business Partner.
 
 ### Resultado
 
@@ -320,6 +500,7 @@ Os requests da API possuem modelos próprios:
 CreateBusinessPartnerRequest
 UpdateBusinessPartnerRequest
 AddPhoneNumberRequest
+UpdatePhoneNumberRequest
 ```
 
 ### Motivação
@@ -331,6 +512,35 @@ A representação externa da API e a representação interna do domínio possuem
 ### Resultado
 
 A evolução de um contrato HTTP não precisa necessariamente alterar a estrutura da entidade de domínio.
+
+---
+
+## Rotas de PhoneNumber Subordinadas ao BusinessPartner
+
+Os endpoints de telefone foram mantidos sob o recurso `BusinessPartner`:
+
+```text
+POST   /api/BusinessPartners/{id}/phone-numbers
+GET    /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+PUT    /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+DELETE /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+```
+
+### Motivação
+
+As rotas refletem a modelagem do domínio: `PhoneNumber` pertence ao contexto de um `BusinessPartner`.
+
+Expor uma rota independente como:
+
+```text
+/api/PhoneNumbers/{id}
+```
+
+não acrescentaria benefício para o escopo atual e reduziria a clareza dessa relação.
+
+### Resultado
+
+O desenho da API permanece coerente com a fronteira do agregado definida no domínio.
 
 ---
 
@@ -354,6 +564,8 @@ Durante a execução em desenvolvimento são disponibilizados:
 ```
 
 contendo endpoints, contratos, schemas, parâmetros, descrições e códigos HTTP esperados.
+
+Atualmente a API disponibiliza **9 operações REST** documentadas.
 
 ---
 
@@ -415,12 +627,60 @@ A solução possui atualmente:
 
 | Projeto | Testes |
 | --- | ---: |
-| Domain.Tests | 17 |
-| Application.Tests | 10 |
-| Api.Tests | 9 |
-| **Total** | **36** |
+| Domain.Tests | 22 |
+| Application.Tests | 16 |
+| Api.Tests | 15 |
+| **Total** | **53** |
 
-Todos os **36 testes automatizados estão aprovados**.
+Todos os **53 testes automatizados estão aprovados**, sem falhas.
+
+A suíte evoluiu juntamente com a aplicação:
+
+```text
+26 testes
+    ↓
+36 testes
+    ↓
+53 testes
+```
+
+---
+
+## Testes como Apoio às Decisões Técnicas
+
+Os testes não foram utilizados apenas como validação final das funcionalidades.
+
+Durante a evolução da solução, também serviram como instrumento para identificar comportamentos de integração e persistência.
+
+Um exemplo foi a remoção de `PhoneNumber`.
+
+O teste de integração revelou que a configuração anterior com:
+
+```text
+DeleteBehavior.Restrict
+```
+
+não representava corretamente a intenção de remover uma entidade dependente de uma relação obrigatória.
+
+A falha apresentou o comportamento antes que a funcionalidade fosse considerada concluída.
+
+Após a análise, a configuração foi ajustada para:
+
+```text
+DeleteBehavior.ClientCascade
+```
+
+e toda a suíte foi novamente executada.
+
+### Resultado
+
+```text
+53 testes executados
+53 testes aprovados
+0 falhas
+```
+
+Esse cenário demonstra o papel dos testes também como mecanismo de feedback sobre decisões arquiteturais e de persistência.
 
 ---
 
@@ -450,6 +710,8 @@ Reduzir o tamanho das mudanças, facilitar diagnóstico de regressões e manter 
 
 O histórico do repositório acompanha as principais decisões e evoluções da solução.
 
+A evolução do CRUD de `PhoneNumber` seguiu o mesmo processo, sem introduzir todas as alterações de uma única vez.
+
 ---
 
 ## O que Deliberadamente Não Foi Adicionado
@@ -462,6 +724,7 @@ Para o escopo atual, não houve necessidade de adicionar estruturas como:
 - CQRS completo;
 - Event Bus;
 - mensageria;
+- `PhoneNumberRepository`;
 - múltiplos repositories sem necessidade concreta;
 - Unit of Work adicional sobre o próprio controle transacional do EF Core;
 - múltiplos serviços de domínio artificiais;
@@ -489,12 +752,17 @@ O conjunto de decisões adotadas resultou em uma solução que busca equilibrar:
 - baixo acoplamento;
 - separação de responsabilidades;
 - domínio protegido;
+- agregado explicitamente definido;
 - persistência isolada;
 - testabilidade;
 - rastreabilidade;
 - documentação;
 - simplicidade operacional;
 - capacidade de evolução.
+
+A evolução do CRUD de `PhoneNumber` reforçou as decisões arquiteturais iniciais em vez de exigir sua substituição.
+
+O `BusinessPartner` permaneceu como entidade principal do agregado, os novos casos de uso foram incorporados à Application, os contratos permaneceram na API e os detalhes necessários para persistir corretamente a remoção de uma entidade dependente permaneceram na Infrastructure.
 
 A arquitetura não foi tratada como um objetivo isolado.
 
