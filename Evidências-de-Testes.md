@@ -2,7 +2,7 @@
 
 Esta página reúne as evidências de validação do projeto **AgroSupply.BusinessPartners**, contemplando testes automatizados e testes funcionais executados sobre a API.
 
-O objetivo é registrar a evolução do projeto e demonstrar que os fluxos implementados foram validados desde a camada de domínio até a persistência dos dados.
+O objetivo é registrar a evolução da solução e demonstrar que os fluxos implementados foram validados desde as regras de domínio até a exposição HTTP e a persistência no SQL Server.
 
 ---
 
@@ -10,85 +10,110 @@ O objetivo é registrar a evolução do projeto e demonstrar que os fluxos imple
 
 A validação do projeto é realizada em duas frentes:
 
-- **Testes automatizados** — validação das regras de domínio e dos casos de uso da aplicação.
-- **Testes funcionais** — validação dos endpoints da API, integração com o Entity Framework Core e persistência no SQL Server.
+- **Testes automatizados** — validação das regras de domínio, casos de uso e fluxos HTTP da aplicação.
+- **Testes funcionais** — validação dos endpoints da API, integração com Entity Framework Core e persistência no SQL Server.
 
-O primeiro fluxo vertical foi validado ponta a ponta:
+Os fluxos são validados de ponta a ponta sempre que necessário:
 
-`POST → Application → Repository → EF Core → SQL Server → GET`
+```text
+API
+ ↓
+Application
+ ↓
+Domain
+ ↓
+Repository
+ ↓
+Entity Framework Core
+ ↓
+SQL Server
+```
 
 ---
 
 ## Testes Automatizados
 
-Os testes automatizados acompanham a evolução incremental da solução e validam principalmente:
+Os testes automatizados acompanham a evolução incremental da solução.
+
+Atualmente estão distribuídos da seguinte forma:
+
+| Projeto de Testes | Testes | Resultado |
+| --- | ---: | --- |
+| Domain.Tests | 22 | Aprovados |
+| Application.Tests | 16 | Aprovados |
+| Api.Tests | 15 | Aprovados |
+| **Total** | **53** | **53 aprovados** |
+
+Resultado da execução:
+
+```text
+53 testes executados
+53 testes aprovados
+0 falhas
+0 ignorados
+```
+
+A cobertura automatizada contempla:
 
 - criação de Business Partner;
-- regras da entidade de domínio;
-- casos de uso da camada Application;
-- comportamento esperado independentemente da infraestrutura.
-
-Os testes são implementados com **xUnit**.
+- validações de domínio;
+- consulta por identificador;
+- listagem;
+- atualização cadastral;
+- inativação lógica;
+- associação de telefone;
+- consulta individual de telefone;
+- atualização de telefone;
+- remoção de telefone;
+- cenários de registros inexistentes;
+- persistência efetiva da remoção.
 
 ---
 
-## Validação Funcional da API
+# Validação Funcional — BusinessPartner
 
-### Cenário 1 — Criação de Business Partner
+## Cenário 1 — Criação de Business Partner
 
-<img width="900" alt="Evidência - Swagger API BusinessPartners" src="https://github.com/user-attachments/assets/c2796c83-4dce-4826-a159-54991ce8ef2d" />
+### Endpoint
 
-**Endpoint**
+```http
+POST /api/BusinessPartners
+```
 
-`POST /api/BusinessPartners`
-
-**Objetivo**
+### Objetivo
 
 Validar a criação de um novo Business Partner através da API e sua persistência no banco de dados.
 
-**Dados utilizados**
 ### Resultado esperado
 
-- Retorno HTTP `201 Created`;
-- geração de um identificador único para o Business Partner;
+- retorno HTTP `201 Created`;
+- geração de um identificador único;
 - retorno dos dados cadastrados;
 - persistência do registro no banco de dados.
 
-### Resultado obtido
+### Evidência — Swagger
 
-A requisição foi processada com sucesso, retornando HTTP `201 Created`.
+<img width="900" alt="Evidência - Swagger API BusinessPartners" src="https://github.com/user-attachments/assets/c2796c83-4dce-4826-a159-54991ce8ef2d" />
 
-O Business Partner **Campo Verde Distribuidora Ltda** foi criado com o identificador:
-
-`8fd0bd67-b9a2-4509-96b5-f334d7c16f34`
-
-### Evidência — Criação via Swagger
-
-A evidência abaixo demonstra a execução do endpoint `POST /api/BusinessPartners`, incluindo os dados enviados, o retorno HTTP `201 Created` e o identificador gerado pela API.
-### Resultado esperado
-
-- Retorno HTTP `201 Created`;
-- geração de um identificador único para o Business Partner;
-- retorno dos dados cadastrados;
-- persistência do registro no banco de dados.
-
-### Resultado obtido
-
-A requisição foi processada com sucesso, retornando HTTP `201 Created`.
+A requisição foi processada com sucesso.
 
 O Business Partner **Campo Verde Distribuidora Ltda** foi criado com o identificador:
 
-`8fd0bd67-b9a2-4509-96b5-f334d7c16f34`
+```text
+8fd0bd67-b9a2-4509-96b5-f334d7c16f34
+```
 
-### Evidência — Criação via Swagger
-
-A evidência abaixo demonstra a execução do endpoint `POST /api/BusinessPartners`, incluindo os dados enviados, o retorno HTTP `201 Created` e o identificador gerado pela API.
+A evidência abaixo apresenta os dados enviados, o retorno HTTP `201 Created` e o identificador gerado pela API.
 
 <img width="900" alt="Evidência - Criação de Business Partner via Swagger" src="https://github.com/user-attachments/assets/2864f54d-4f77-47f0-be15-03f04bb5b303" />
 
+### Resultado
+
+**Criação de Business Partner validada com sucesso.**
+
 ---
 
-## Cenário 2 — Validação da Persistência no SQL Server
+## Cenário 2 — Persistência no SQL Server
 
 ### Objetivo
 
@@ -106,104 +131,113 @@ SELECT
 FROM dbo.BusinessPartners;
 ```
 
+### Evidência
+
 <img width="900" alt="Evidência - Persistência do Business Partner no SQL Server" src="https://github.com/user-attachments/assets/c5173429-e5f4-477f-be75-8450e8104a1d" />
 
 ### Resultado obtido
 
-O registro do Business Partner **Campo Verde Distribuidora Ltda** foi localizado com sucesso na tabela `dbo.BusinessPartners`.
+O Business Partner **Campo Verde Distribuidora Ltda** foi localizado na tabela `dbo.BusinessPartners`.
 
 O identificador persistido corresponde ao identificador retornado pela API:
 
-`8fd0bd67-b9a2-4509-96b5-f334d7c16f34`
+```text
+8fd0bd67-b9a2-4509-96b5-f334d7c16f34
+```
 
-**Resultado:** persistência do Business Partner validada com sucesso.
+**Resultado: persistência do Business Partner validada com sucesso.**
 
 ---
 
 ## Cenário 3 — Consulta de Business Partner por ID
 
+### Endpoint
+
+```http
+GET /api/BusinessPartners/{id}
+```
+
 ### Objetivo
 
-Validar a recuperação do Business Partner utilizando o identificador gerado durante sua criação e confirmado posteriormente no banco de dados.
-
-### Endpoint utilizado
-
-`GET /api/BusinessPartners/{id}`
+Validar a recuperação do Business Partner utilizando o identificador gerado durante sua criação e posteriormente confirmado no banco de dados.
 
 ### Identificador utilizado
 
-`8fd0bd67-b9a2-4509-96b5-f334d7c16f34`
+```text
+8fd0bd67-b9a2-4509-96b5-f334d7c16f34
+```
 
 ### Resultado esperado
 
 - retorno HTTP `200 OK`;
-- localização correta do Business Partner pelo identificador informado;
-- retorno dos mesmos dados persistidos no SQL Server;
-- confirmação de que o registro pode ser recuperado através da API.
+- localização correta pelo identificador;
+- retorno dos dados persistidos;
+- recuperação do registro através da API.
 
 ### Evidência — Consulta via Swagger
 
-A evidência abaixo demonstra a execução do endpoint `GET /api/BusinessPartners/{id}` utilizando o mesmo identificador validado anteriormente no banco de dados.
-
-<img width="900" alt="Evidência da listagem de Business Partners via Swagger" src="https://github.com/user-attachments/assets/dcc02c2e-0467-4cef-9fb3-87b9e293053d" />
+<img width="900" alt="Evidência da consulta de Business Partner por identificador via Swagger" src="https://github.com/user-attachments/assets/dcc02c2e-0467-4cef-9fb3-87b9e293053d" />
 
 ### Resultado obtido
 
-A requisição foi processada com sucesso, retornando HTTP `200 OK`.
+A requisição retornou HTTP `200 OK`.
 
-O Business Partner **Campo Verde Distribuidora Ltda** foi localizado pelo identificador informado e os dados retornados correspondem ao registro persistido anteriormente no SQL Server.
+O Business Partner **Campo Verde Distribuidora Ltda** foi localizado e os dados retornados correspondem ao registro persistido no SQL Server.
 
-**Resultado:** consulta de Business Partner por ID validada com sucesso.
+**Resultado: consulta de Business Partner por ID validada com sucesso.**
 
 ---
 
 ## Cenário 4 — Listagem de Business Partners
 
+### Endpoint
+
+```http
+GET /api/BusinessPartners
+```
+
 ### Objetivo
 
-Validar a recuperação da coleção de Business Partners cadastrados e persistidos no banco de dados através da API.
-
-### Endpoint utilizado
-
-`GET /api/BusinessPartners`
+Validar a recuperação da coleção de Business Partners cadastrados e persistidos no banco de dados.
 
 ### Resultado esperado
 
 - retorno HTTP `200 OK`;
-- retorno de uma coleção de Business Partners;
-- recuperação dos registros persistidos no SQL Server;
+- retorno de uma coleção;
+- recuperação dos registros persistidos;
 - disponibilização dos dados através da API.
 
 ### Evidência — Listagem via Swagger
 
-A evidência abaixo demonstra a execução do endpoint `GET /api/BusinessPartners`, retornando os Business Partners cadastrados e persistidos no SQL Server.
-
-<!-- inserir aqui a imagem da execução do GET /api/BusinessPartners -->
-<img width="950" alt="Evidência da listagem de Business Partners via Swagger" src="https://github.com/user-attachments/assets/1ac8c980-67c0-413d-a615-0f52769f3d0f" />
+<img width="900" alt="Evidência da listagem de Business Partners via Swagger" src="https://github.com/user-attachments/assets/1ac8c980-67c0-413d-a615-0f52769f3d0f" />
 
 ### Resultado obtido
 
-A requisição foi processada com sucesso, retornando HTTP `200 OK`.
+A requisição retornou HTTP `200 OK`.
 
-A API retornou uma coleção contendo os Business Partners persistidos no banco de dados, confirmando o funcionamento do fluxo de listagem através das camadas da aplicação.
+A API retornou uma coleção contendo os Business Partners persistidos no banco de dados.
 
-**Resultado:** listagem de Business Partners validada com sucesso.
+**Resultado: listagem de Business Partners validada com sucesso.**
 
 ---
 
 ## Cenário 5 — Atualização de Business Partner
 
+### Endpoint
+
+```http
+PUT /api/BusinessPartners/{id}
+```
+
 ### Objetivo
 
 Validar a atualização dos dados de um Business Partner existente através da API e confirmar a persistência das alterações no SQL Server.
 
-### Endpoint utilizado
-
-`PUT /api/BusinessPartners/{id}`
-
 ### Identificador utilizado
 
-`325f43c4-13d5-4b98-a0bc-1663a0a33fb3`
+```text
+325f43c4-13d5-4b98-a0bc-1663a0a33fb3
+```
 
 ### Dados utilizados
 
@@ -214,136 +248,131 @@ Validar a atualização dos dados de um Business Partner existente através da A
   "birthDate": "1985-10-20T00:00:00"
 }
 ```
+
 ### Evidência — Atualização via Swagger
-
-A evidência abaixo demonstra a execução do endpoint `PUT /api/BusinessPartners/{id}`, utilizando o identificador do Business Partner existente e os novos dados informados para atualização.
-
-A requisição foi processada com sucesso, retornando HTTP `200 OK` e mantendo o mesmo identificador do registro.
 
 <img width="900" alt="Evidência da atualização de Business Partner via Swagger" src="https://github.com/user-attachments/assets/c8663bda-a0f3-492e-a947-1a9d94260f52" />
 
+A operação retornou HTTP `200 OK` e preservou o identificador original do registro.
+
 ### Evidência — Persistência no SQL Server
-
-Após a execução do `PUT`, foi realizada uma consulta no SQL Server utilizando o mesmo identificador do Business Partner.
-
-A consulta confirmou que os novos dados foram persistidos corretamente na tabela `dbo.BusinessPartners`.
 
 <img width="900" alt="Evidência da persistência da atualização no SQL Server" src="https://github.com/user-attachments/assets/5e1ff117-28ad-4eed-8b52-d20a421e7897" />
 
+A consulta confirmou que os novos dados foram persistidos corretamente.
+
 ### Resultado obtido
 
-A atualização foi concluída com sucesso através do endpoint `PUT /api/BusinessPartners/{id}`, retornando HTTP `200 OK`.
+O Business Partner manteve seu identificador e passou a apresentar os novos dados informados na requisição.
 
-O Business Partner manteve seu identificador original e passou a apresentar os novos dados informados na requisição.
-
-A consulta realizada posteriormente no SQL Server confirmou a persistência das alterações na tabela `dbo.BusinessPartners`, mantendo o registro ativo.
-
-**Resultado:** atualização de Business Partner validada com sucesso de ponta a ponta.
+**Resultado: atualização de Business Partner validada com sucesso de ponta a ponta.**
 
 ---
 
 ## Cenário 6 — Inativação de Business Partner
 
+### Endpoint
+
+```http
+DELETE /api/BusinessPartners/{id}
+```
+
 ### Objetivo
 
-Validar a inativação lógica de um Business Partner, preservando o registro e seu histórico no banco de dados.
-
-A operação de exclusão não remove fisicamente o registro. O Business Partner é marcado como inativo e a data/hora da inativação é registrada.
+Validar a inativação lógica de um Business Partner, preservando seu registro e histórico no banco de dados.
 
 ### Decisão de negócio
 
-A exclusão física de um Business Partner poderia comprometer a rastreabilidade e a integridade histórica de relacionamentos existentes ou futuros, como pedidos, contatos e demais operações B2B.
+A exclusão física poderia comprometer a rastreabilidade e a integridade histórica de relacionamentos existentes ou futuros.
 
-Por esse motivo, a exclusão foi modelada como uma **inativação lógica**.
+Por esse motivo, a operação foi modelada como **inativação lógica**.
 
-Ao executar a operação:
+Após sua execução:
 
-- `IsActive` passa de `true` para `false`;
-- `DeactivatedAt` recebe a data/hora da inativação;
-- o registro permanece persistido no banco de dados;
-- seus demais dados são preservados.
+```text
+IsActive      = false
+DeactivatedAt = data/hora da inativação
+```
 
-### Endpoint utilizado
-
-`DELETE /api/BusinessPartners/{id}`
+Os demais dados permanecem preservados.
 
 ### Identificador utilizado
 
-`78f21006-1bc4-4543-9954-10646b8032f6`
+```text
+78f21006-1bc4-4543-9954-10646b8032f6
+```
 
 ### Resultado esperado
 
 - retorno HTTP `204 No Content`;
 - preservação física do registro;
-- alteração de `IsActive` para `false`;
+- `IsActive = false`;
 - preenchimento de `DeactivatedAt`;
-- manutenção dos demais dados do Business Partner.
+- manutenção dos demais dados.
 
 ### Evidência — Inativação via Swagger
 
 <img width="900" alt="Evidência da inativação de Business Partner via DELETE com respostas 204 e 404 documentadas no Swagger" src="https://github.com/user-attachments/assets/dcfb6760-48be-4579-b17d-0bc7a65bc051" />
 
-A execução do endpoint retornou HTTP `204 No Content`, confirmando o processamento da solicitação de inativação.
+A execução retornou HTTP `204 No Content`.
 
 ### Evidência — Consulta após a inativação
 
 <img width="900" alt="Evidência da consulta do Business Partner após a inativação lógica" src="https://github.com/user-attachments/assets/2e4540db-9f4d-4de5-8b85-593357f46b8d" />
 
-A consulta realizada após a operação retornou HTTP `200 OK`, demonstrando que o Business Partner continua disponível para rastreabilidade histórica.
-
-O retorno apresenta:
+A consulta posterior retornou HTTP `200 OK`, apresentando:
 
 - `isActive: false`;
-- `deactivatedAt` preenchido com a data/hora da inativação.
+- `deactivatedAt` preenchido.
 
 ### Evidência — Persistência no SQL Server
 
 <img width="900" alt="Evidência da persistência da inativação do Business Partner no SQL Server" src="https://github.com/user-attachments/assets/301c3201-ce7f-44c5-bf99-e2662960acf6" />
 
-A consulta direta à tabela `dbo.BusinessPartners` confirmou que o registro permanece persistido, apresentando:
+A consulta confirmou:
 
-- `IsActive = 0`;
-- `DeactivatedAt = 2026-08-26 21:26:37.1372877`;
-- preservação do identificador e dos demais dados cadastrais.
+```text
+IsActive = 0
+DeactivatedAt = 2026-08-26 21:26:37.1372877
+```
+
+O identificador e os demais dados cadastrais permaneceram preservados.
 
 ### Resultado obtido
 
-A inativação lógica foi concluída com sucesso.
-
-O Business Partner não foi removido fisicamente do banco de dados, preservando sua rastreabilidade e seu histórico para relacionamentos e operações futuras.
-
-**Resultado:** inativação de Business Partner validada com sucesso de ponta a ponta.
-
-# Associação de Telefones ao Business Partner
-
-Esta página registra as evidências de teste da funcionalidade de associação de números de telefone aos **Business Partners** no projeto **AgroSupply.BusinessPartners**.
-
-O objetivo da validação é comprovar o funcionamento do relacionamento **1:N** entre `BusinessPartner` e `PhoneNumber`, desde a inclusão através da API até a recuperação e persistência dos dados no SQL Server.
+**Resultado: inativação lógica validada com sucesso de ponta a ponta.**
 
 ---
 
-## Cenário validado
+# Validação Funcional — PhoneNumber
 
-Foi utilizado um Business Partner previamente cadastrado com o seguinte identificador:
+A validação dos telefones comprova o funcionamento do relacionamento **1:N** entre `BusinessPartner` e `PhoneNumber`.
 
-`e38a060b-1cd5-4a41-b780-cbd6727941c5`
+As operações permanecem subordinadas ao Business Partner:
 
-O fluxo validado contempla:
-
-1. inclusão de um número de telefone através da API;
-2. recuperação do Business Partner após a inclusão;
-3. validação da persistência do telefone no SQL Server;
-4. confirmação do relacionamento através de `BusinessPartnerId`.
+```text
+BusinessPartner
+      │
+      └── PhoneNumbers
+```
 
 ---
 
-## Inclusão de telefone
+## Cenário 7 — Inclusão de PhoneNumber
 
-A inclusão foi realizada através do endpoint:
+### Endpoint
 
-`POST /api/BusinessPartners/{id}/phone-numbers`
+```http
+POST /api/BusinessPartners/{id}/phone-numbers
+```
 
-Com a seguinte requisição:
+### Business Partner utilizado
+
+```text
+e38a060b-1cd5-4a41-b780-cbd6727941c5
+```
+
+### Dados utilizados
 
 ```json
 {
@@ -352,41 +381,63 @@ Com a seguinte requisição:
 }
 ```
 
-### Resultado
+O valor `1` corresponde a:
 
-A operação retornou:
+```text
+Mobile
+```
 
-`HTTP 200 OK`
+### Resultado esperado
 
-O response apresentou o telefone incluído na coleção `phoneNumbers`, associado ao Business Partner informado.
+- retorno HTTP `200 OK`;
+- geração de identificador para o telefone;
+- associação ao Business Partner;
+- inclusão na coleção `phoneNumbers`;
+- persistência no SQL Server.
+
+### Evidência — Inclusão via Swagger
 
 <img width="900" alt="Inclusão de telefone via Swagger" src="https://github.com/user-attachments/assets/5b6aec62-e7b1-46bc-9ac8-df7a7e9dc863" />
 
+### Resultado obtido
+
+A operação retornou HTTP `200 OK`.
+
+O telefone passou a fazer parte da coleção `phoneNumbers` do Business Partner.
+
 ---
 
-## Consulta após a inclusão
+## Cenário 8 — Recuperação do Telefone pela Consulta do Business Partner
 
-Após a inclusão do telefone, foi realizada uma nova consulta através do endpoint:
+Após a inclusão, foi realizada uma nova consulta:
 
-`GET /api/BusinessPartners/{id}`
+```http
+GET /api/BusinessPartners/{id}
+```
 
-utilizando o mesmo identificador do Business Partner.
+utilizando o mesmo identificador.
 
-### Resultado
-
-A operação retornou:
-
-`HTTP 200 OK`
-
-O telefone anteriormente incluído foi recuperado na coleção `phoneNumbers`, confirmando que a associação permaneceu disponível em uma nova requisição à API.
+### Evidência
 
 <img width="900" alt="Consulta do Business Partner após inclusão do telefone" src="https://github.com/user-attachments/assets/b30bc19d-de65-43e0-a634-dfb1a629ba3e" />
 
+### Resultado obtido
+
+A operação retornou HTTP `200 OK`.
+
+O telefone anteriormente incluído foi recuperado na coleção `phoneNumbers`, confirmando que a associação permaneceu disponível em uma nova requisição.
+
+**Resultado: recuperação do telefone através do agregado validada com sucesso.**
+
 ---
 
-## Persistência no SQL Server
+## Cenário 9 — Persistência de PhoneNumber no SQL Server
 
-Para confirmar a persistência física do telefone e sua associação ao Business Partner, foi executada a consulta:
+### Objetivo
+
+Confirmar a persistência física do telefone e sua associação ao Business Partner.
+
+### Consulta utilizada
 
 ```sql
 SELECT
@@ -398,33 +449,224 @@ FROM dbo.PhoneNumbers p
 WHERE p.BusinessPartnerId = 'e38a060b-1cd5-4a41-b780-cbd6727941c5';
 ```
 
-### Resultado
+### Evidência
+
+<img width="900" alt="Persistência do telefone no SQL Server" src="https://github.com/user-attachments/assets/debc7766-4fc1-4716-a474-c4024d980e99" />
+
+### Resultado obtido
 
 A consulta retornou o telefone persistido com:
 
-- `Type = 1`
-- `Number = 21999999999`
-- `BusinessPartnerId = E38A060B-1CD5-4A41-B780-CBD6727941C5`
+```text
+Type              = 1
+Number            = 21999999999
+BusinessPartnerId = E38A060B-1CD5-4A41-B780-CBD6727941C5
+```
 
-O `BusinessPartnerId` corresponde ao Business Partner utilizado durante a execução dos testes.
+O `BusinessPartnerId` corresponde ao Business Partner utilizado durante os testes.
 
-<img width="900" alt="Persistência do telefone no SQL Server" src="https://github.com/user-attachments/assets/debc7766-4fc1-4716-a474-c4024d980e99" />
+**Resultado: persistência e relacionamento 1:N validados com sucesso.**
+
 ---
 
-## Resultado da validação
+## Cenário 10 — Consulta Individual de PhoneNumber
 
-O fluxo de associação de telefone ao Business Partner foi validado com sucesso de ponta a ponta:
+### Endpoint
 
-`POST PhoneNumber → 200 OK → GET BusinessPartner → PhoneNumber recuperado → SQL Server`
+```http
+GET /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+```
 
-A validação confirmou que:
+### Objetivo
 
-- o telefone pode ser incluído através da API;
-- o telefone passa a fazer parte do agregado `BusinessPartner`;
-- o relacionamento **1:N** entre `BusinessPartner` e `PhoneNumber` está funcional;
-- cada telefone possui identificador próprio;
-- a associação é mantida através de `BusinessPartnerId`;
-- uma nova consulta recupera corretamente os telefones associados;
-- a persistência física foi confirmada diretamente no SQL Server.
+Validar a recuperação individual de um telefone pertencente ao Business Partner.
 
-**Resultado: funcionalidade validada com sucesso.**
+### Resultado esperado
+
+- retorno HTTP `200 OK`;
+- recuperação do telefone correto;
+- preservação de `Id`, `Type` e `Number`;
+- retorno `404 Not Found` quando o telefone não for localizado no agregado.
+
+### Evidência — Consulta via Swagger
+
+> **INSERIR AQUI A EVIDÊNCIA DO GET INDIVIDUAL DE PHONENUMBER**
+
+### Resultado
+
+Este cenário será complementado com a evidência funcional correspondente.
+
+A operação já possui cobertura automatizada na suíte da API.
+
+---
+
+## Cenário 11 — Atualização de PhoneNumber
+
+### Endpoint
+
+```http
+PUT /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+```
+
+### Objetivo
+
+Validar a alteração do tipo e/ou número de um telefone existente e confirmar sua persistência.
+
+### Exemplo de requisição
+
+```json
+{
+  "type": 2,
+  "number": "2133334444"
+}
+```
+
+O valor `2` corresponde a:
+
+```text
+Residential
+```
+
+### Resultado esperado
+
+- retorno HTTP `200 OK`;
+- preservação do identificador do telefone;
+- atualização de `Type`;
+- atualização de `Number`;
+- persistência das alterações no SQL Server.
+
+### Evidência — Atualização via Swagger
+
+> **INSERIR AQUI A EVIDÊNCIA DO PUT DE PHONENUMBER**
+
+### Evidência — Persistência no SQL Server
+
+> **INSERIR AQUI A EVIDÊNCIA DA ATUALIZAÇÃO DO PHONENUMBER NO SQL SERVER**
+
+### Resultado
+
+Este cenário será complementado após a captura das evidências funcionais.
+
+A operação já possui cobertura automatizada nas camadas correspondentes.
+
+---
+
+## Cenário 12 — Remoção de PhoneNumber
+
+### Endpoint
+
+```http
+DELETE /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
+```
+
+### Objetivo
+
+Validar a remoção física de um telefone pertencente ao Business Partner.
+
+Diferentemente do `BusinessPartner`, que utiliza inativação lógica, a remoção de `PhoneNumber` representa exclusão física da entidade dependente.
+
+### Resultado esperado
+
+- retorno HTTP `204 No Content`;
+- remoção do telefone da coleção;
+- exclusão do registro da tabela `PhoneNumbers`;
+- consulta posterior retornando `404 Not Found`.
+
+### Evidência — Remoção via Swagger
+
+> **INSERIR AQUI A EVIDÊNCIA DO DELETE DE PHONENUMBER**
+
+### Evidência — Consulta após a remoção
+
+> **INSERIR AQUI A EVIDÊNCIA DO GET RETORNANDO 404 NOT FOUND**
+
+### Evidência — SQL Server
+
+> **INSERIR AQUI A EVIDÊNCIA CONFIRMANDO A AUSÊNCIA DO REGISTRO EM PHONENUMBERS**
+
+### Resultado
+
+Este cenário será complementado após a captura das evidências funcionais.
+
+A persistência desse comportamento já foi validada através dos testes automatizados.
+
+---
+
+## Validação Automatizada da Remoção
+
+Durante a implementação do `DELETE` de telefone, o teste automatizado identificou um comportamento importante na persistência.
+
+A configuração inicial:
+
+```csharp
+DeleteBehavior.Restrict
+```
+
+não permitia que o Entity Framework Core persistisse corretamente a remoção de uma entidade dependente pertencente a uma relação obrigatória.
+
+O teste expôs a falha durante `SaveChangesAsync`.
+
+Após a análise, o relacionamento foi ajustado para:
+
+```csharp
+DeleteBehavior.ClientCascade
+```
+
+A suíte completa foi executada novamente após a alteração:
+
+```text
+53 testes executados
+53 testes aprovados
+0 falhas
+```
+
+A decisão técnica está documentada em detalhes na página **Decisões Técnicas — Persistência e Remoção de Telefones**.
+
+---
+
+## Resultado Geral da Validação
+
+Os fluxos funcionais já documentados comprovam:
+
+```text
+BusinessPartner
+      │
+      ├── POST
+      ├── GET
+      ├── GET All
+      ├── PUT
+      └── DELETE → inativação lógica
+
+PhoneNumber
+      │
+      ├── POST
+      ├── GET
+      ├── PUT
+      └── DELETE → remoção física
+```
+
+As validações realizadas confirmam:
+
+- criação e persistência de Business Partner;
+- consulta por identificador;
+- listagem;
+- atualização cadastral;
+- inativação lógica;
+- preservação histórica após a inativação;
+- relacionamento **1:N**;
+- inclusão e persistência de telefone;
+- recuperação dos telefones associados;
+- cobertura automatizada do CRUD de `PhoneNumber`;
+- comportamento correto da remoção da entidade dependente;
+- integração entre API, Application, Domain, Infrastructure e SQL Server.
+
+A suíte completa encontra-se atualmente em:
+
+```text
+53 testes executados
+53 testes aprovados
+0 falhas
+0 ignorados
+```
+
+As evidências funcionais de **consulta individual, atualização e remoção de PhoneNumber** serão incorporadas a esta página após sua execução e captura no Swagger e no SQL Server.
