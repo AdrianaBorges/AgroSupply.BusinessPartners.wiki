@@ -313,3 +313,118 @@ A inativação lógica foi concluída com sucesso.
 O Business Partner não foi removido fisicamente do banco de dados, preservando sua rastreabilidade e seu histórico para relacionamentos e operações futuras.
 
 **Resultado:** inativação de Business Partner validada com sucesso de ponta a ponta.
+
+# Associação de Telefones ao Business Partner
+
+Esta página registra as evidências de teste da funcionalidade de associação de números de telefone aos **Business Partners** no projeto **AgroSupply.BusinessPartners**.
+
+O objetivo da validação é comprovar o funcionamento do relacionamento **1:N** entre `BusinessPartner` e `PhoneNumber`, desde a inclusão através da API até a recuperação e persistência dos dados no SQL Server.
+
+---
+
+## Cenário validado
+
+Foi utilizado um Business Partner previamente cadastrado com o seguinte identificador:
+
+`e38a060b-1cd5-4a41-b780-cbd6727941c5`
+
+O fluxo validado contempla:
+
+1. inclusão de um número de telefone através da API;
+2. recuperação do Business Partner após a inclusão;
+3. validação da persistência do telefone no SQL Server;
+4. confirmação do relacionamento através de `BusinessPartnerId`.
+
+---
+
+## Inclusão de telefone
+
+A inclusão foi realizada através do endpoint:
+
+`POST /api/BusinessPartners/{id}/phone-numbers`
+
+Com a seguinte requisição:
+
+```json
+{
+  "type": 1,
+  "number": "21999999999"
+}
+```
+
+### Resultado
+
+A operação retornou:
+
+`HTTP 200 OK`
+
+O response apresentou o telefone incluído na coleção `phoneNumbers`, associado ao Business Partner informado.
+
+<img width="900" alt="Inclusão de telefone via Swagger" src="https://github.com/user-attachments/assets/5b6aec62-e7b1-46bc-9ac8-df7a7e9dc863" />
+
+---
+
+## Consulta após a inclusão
+
+Após a inclusão do telefone, foi realizada uma nova consulta através do endpoint:
+
+`GET /api/BusinessPartners/{id}`
+
+utilizando o mesmo identificador do Business Partner.
+
+### Resultado
+
+A operação retornou:
+
+`HTTP 200 OK`
+
+O telefone anteriormente incluído foi recuperado na coleção `phoneNumbers`, confirmando que a associação permaneceu disponível em uma nova requisição à API.
+
+<img width="900" alt="Consulta do Business Partner após inclusão do telefone" src="https://github.com/user-attachments/assets/b30bc19d-de65-43e0-a634-dfb1a629ba3e" />
+
+---
+
+## Persistência no SQL Server
+
+Para confirmar a persistência física do telefone e sua associação ao Business Partner, foi executada a consulta:
+
+```sql
+SELECT
+    p.Id,
+    p.Type,
+    p.Number,
+    p.BusinessPartnerId
+FROM dbo.PhoneNumbers p
+WHERE p.BusinessPartnerId = 'e38a060b-1cd5-4a41-b780-cbd6727941c5';
+```
+
+### Resultado
+
+A consulta retornou o telefone persistido com:
+
+- `Type = 1`
+- `Number = 21999999999`
+- `BusinessPartnerId = E38A060B-1CD5-4A41-B780-CBD6727941C5`
+
+O `BusinessPartnerId` corresponde ao Business Partner utilizado durante a execução dos testes.
+
+<img width="900" alt="Persistência do telefone no SQL Server" src="https://github.com/user-attachments/assets/debc7766-4fc1-4716-a474-c4024d980e99" />
+---
+
+## Resultado da validação
+
+O fluxo de associação de telefone ao Business Partner foi validado com sucesso de ponta a ponta:
+
+`POST PhoneNumber → 200 OK → GET BusinessPartner → PhoneNumber recuperado → SQL Server`
+
+A validação confirmou que:
+
+- o telefone pode ser incluído através da API;
+- o telefone passa a fazer parte do agregado `BusinessPartner`;
+- o relacionamento **1:N** entre `BusinessPartner` e `PhoneNumber` está funcional;
+- cada telefone possui identificador próprio;
+- a associação é mantida através de `BusinessPartnerId`;
+- uma nova consulta recupera corretamente os telefones associados;
+- a persistência física foi confirmada diretamente no SQL Server.
+
+**Resultado: funcionalidade validada com sucesso.**
