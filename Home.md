@@ -312,3 +312,7 @@ O projeto mantém como princípio entregar não apenas uma API funcional, mas um
 
 
 
+<img width="1432" height="862" alt="image" src="https://github.com/user-attachments/assets/53829999-f3fa-4c97-8d7e-f2a40c28bc2e" />
+
+<img width="1435" height="1032" alt="image" src="https://github.com/user-attachments/assets/5e51b3ba-2e70-4b35-a8b3-d8e7df3bcf0b" />
+
