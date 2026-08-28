@@ -53,6 +53,7 @@ Após a desativação, o relacionamento permanece disponível para consulta, por
 **Resultado da consulta:** `200 OK`
 
 <img width="900" alt="Relacionamento B2B após desativação - Status Inactive" src="https://github.com/user-attachments/assets/5e51b3ba-2e70-4b35-a8b3-d8e7df3bcf0b" />
+
 ---
 
 ## 6. Validação de autorrelacionamento
