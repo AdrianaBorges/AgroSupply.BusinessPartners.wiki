@@ -1,14 +1,64 @@
 # AgroSupply.BusinessPartners
 
-API REST desenvolvida em **.NET 8** para gerenciamento de parceiros de negócios e relacionamentos comerciais em um contexto B2B, aplicando princípios de **DDD**, **Clean Architecture**, persistência com **Entity Framework Core**, documentação **Swagger/OpenAPI** e testes automatizados.
+API REST desenvolvida em **.NET 8** para gerenciamento de parceiros de negócios e relacionamentos comerciais em um contexto B2B.
 
-O projeto foi desenvolvido de forma incremental, mantendo separação clara de responsabilidades entre domínio, aplicação, infraestrutura e apresentação.
+A solução foi construída de forma incremental, aplicando **orientação a objetos, DDD, Clean Architecture, padrões de projeto, injeção de dependência, persistência com Entity Framework Core, documentação Swagger/OpenAPI e testes automatizados**.
+
+O objetivo da implementação não é apenas disponibilizar operações CRUD, mas demonstrar uma solução organizada, testável, extensível e preparada para evolução.
+
+---
+
+## Diferenciais da Solução
+
+Além dos requisitos funcionais, o projeto explora práticas, frameworks, padrões e recursos que agregam qualidade arquitetural e técnica à entrega.
+
+| Recurso | Aplicação no projeto |
+| --- | --- |
+| **Clean Architecture** | Separação da solução entre Domain, Application, Infrastructure e API |
+| **Domain-Driven Design (DDD)** | Entidades com comportamento, regras e invariantes encapsuladas no domínio |
+| **Orientação a Objetos** | Encapsulamento de estado e comportamento nas entidades de domínio |
+| **Repository Pattern** | Abstração da persistência através de interfaces na camada Application |
+| **Dependency Injection** | Injeção de repositories e casos de uso através do container nativo do ASP.NET Core |
+| **Use Cases / Application Services** | Organização explícita dos fluxos de negócio na camada Application |
+| **Aggregate** | `BusinessPartner` controla o ciclo de vida dos seus `PhoneNumber` |
+| **Entity Framework Core** | Persistência, Fluent API, relacionamentos e migrations |
+| **Swagger / OpenAPI** | Documentação interativa dos contratos e respostas HTTP |
+| **REST** | Recursos, rotas e códigos HTTP semanticamente adequados |
+| **Testes Automatizados** | Cobertura das regras de domínio, casos de uso e contratos da API |
+| **Testes de Integração** | Execução real da API através de `WebApplicationFactory` |
+| **Isolamento dos Testes** | Banco EF Core InMemory exclusivo para os testes de integração |
+| **Evolução B2B** | Modelagem do relacionamento comercial `Supplier → Buyer`, incluindo regras de consistência e ciclo de vida |
+
+### Stack utilizada
+
+- .NET 8
+- ASP.NET Core Web API
+- Entity Framework Core 8
+- SQL Server / LocalDB
+- Entity Framework Core InMemory
+- Swagger / OpenAPI
+- xUnit
+- Microsoft.AspNetCore.Mvc.Testing
+- Docker
+- Git
+
+### Qualidade da entrega
+
+A evolução do projeto foi acompanhada por testes automatizados desde as primeiras regras de domínio até os fluxos de integração da API.
+
+```text
+78 testes executados
+78 testes aprovados
+0 falhas
+```
+
+A solução busca demonstrar não apenas o funcionamento de uma API CRUD, mas também decisões de arquitetura, orientação a objetos, separação de responsabilidades, testabilidade e preparação para evolução.
 
 ---
 
 ## Objetivo
 
-O objetivo do **AgroSupply.BusinessPartners** é disponibilizar uma API para gerenciamento de parceiros de negócios, seus números de telefone e seus relacionamentos comerciais B2B, demonstrando uma implementação simples, testável, documentada e preparada para evolução.
+O objetivo do **AgroSupply.BusinessPartners** é disponibilizar uma API para gerenciamento de parceiros de negócios, seus números de telefone e seus relacionamentos comerciais B2B.
 
 A solução contempla atualmente três conceitos principais:
 
@@ -60,29 +110,15 @@ Infrastructure
 SQL Server
 ```
 
-A arquitetura utiliza princípios de Clean Architecture e DDD de forma pragmática, evitando abstrações sem necessidade concreta para o escopo da solução.
-
----
-
-## Tecnologias
-
-- .NET 8
-- ASP.NET Core Web API
-- Entity Framework Core 8
-- SQL Server / LocalDB
-- Entity Framework Core InMemory para testes de integração
-- Swagger / OpenAPI
-- xUnit
-- Docker
-- Git
+A arquitetura utiliza princípios de **Clean Architecture e DDD de forma pragmática**, evitando abstrações sem necessidade concreta para o escopo da solução.
 
 ---
 
 ## Funcionalidades
 
-Atualmente estão implementadas e validadas:
-
 ### BusinessPartner
+
+Estão disponíveis:
 
 - criação;
 - consulta por identificador;
@@ -91,6 +127,8 @@ Atualmente estão implementadas e validadas:
 - inativação lógica.
 
 ### PhoneNumber
+
+Estão disponíveis:
 
 - inclusão de telefone;
 - consulta individual;
@@ -106,6 +144,8 @@ Commercial
 ```
 
 ### BusinessRelationship
+
+A evolução B2B adiciona:
 
 - criação de relacionamento comercial entre fornecedor e comprador;
 - consulta por identificador;
@@ -129,13 +169,13 @@ Status = Inactive
 DeactivatedAt = data/hora da desativação
 ```
 
-A desativação é idempotente e preserva o histórico do relacionamento.
+A desativação é **idempotente**, preservando o histórico e impedindo alterações desnecessárias quando o relacionamento já se encontra inativo.
 
 ---
 
-## Regras B2B
+## Regras de Negócio B2B
 
-A criação de um `BusinessRelationship` segue as seguintes regras:
+A criação de um `BusinessRelationship` respeita as seguintes invariantes:
 
 ```text
 Supplier obrigatório
@@ -152,15 +192,27 @@ A relação possui direção definida:
 Supplier A → Buyer B
 ```
 
-e representa papéis comerciais distintos.
+Os papéis de fornecedor e comprador são semanticamente distintos. Portanto:
 
-Quando já existe um relacionamento ativo entre o mesmo fornecedor e comprador, uma nova tentativa de criação retorna:
+```text
+Supplier A → Buyer B
+```
+
+não representa necessariamente a mesma relação que:
+
+```text
+Supplier B → Buyer A
+```
+
+### Prevenção de duplicidade
+
+Quando já existe um relacionamento ativo entre o mesmo fornecedor e comprador, uma nova tentativa de criação é rejeitada com:
 
 ```text
 409 Conflict
 ```
 
-com a mensagem:
+e a mensagem:
 
 ```text
 Já existe um relacionamento comercial ativo entre os parceiros informados.
@@ -180,34 +232,44 @@ A solução diferencia as estratégias de remoção conforme a responsabilidade 
 | `PhoneNumber` | Remoção física |
 | `BusinessRelationship` | Inativação lógica |
 
-Na inativação do Business Partner:
+### BusinessPartner
+
+Na inativação:
 
 ```text
 IsActive = false
 DeactivatedAt = data/hora da inativação
 ```
 
-Na desativação de um Business Relationship:
+O registro permanece disponível para rastreabilidade histórica.
+
+### BusinessRelationship
+
+Na desativação:
 
 ```text
 Status = Inactive
 DeactivatedAt = data/hora da desativação
 ```
 
-Os registros permanecem disponíveis para rastreabilidade histórica.
+O relacionamento também permanece persistido, preservando seu histórico.
 
-Já um `PhoneNumber` removido deixa de existir na persistência.
+### PhoneNumber
+
+Um `PhoneNumber` removido deixa de existir fisicamente na persistência.
+
+Essa diferença é intencional e representa as responsabilidades distintas dos objetos dentro do domínio.
 
 ---
 
 ## Persistência
 
-A persistência é realizada através de:
+A persistência é implementada através de:
 
 - Entity Framework Core 8;
 - SQL Server;
 - Fluent API;
-- Repository;
+- Repository Pattern;
 - migrations.
 
 A evolução do banco contempla:
@@ -222,6 +284,8 @@ AddBusinessPartnerPhoneNumbers
 AddBusinessRelationships
 ```
 
+### BusinessPartner e PhoneNumber
+
 O relacionamento entre `BusinessPartner` e `PhoneNumber` utiliza:
 
 ```csharp
@@ -230,9 +294,11 @@ DeleteBehavior.ClientCascade
 
 Essa configuração permite que o Entity Framework Core trate corretamente a remoção explícita de telefones pertencentes ao agregado.
 
+### BusinessRelationship
+
 Os relacionamentos B2B possuem referências independentes para fornecedor e comprador, preservando os registros dos parceiros.
 
-A verificação de duplicidade considera a combinação:
+A verificação de relacionamento ativo duplicado considera:
 
 ```text
 SupplierBusinessPartnerId
@@ -267,6 +333,8 @@ PUT     /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
 DELETE  /api/BusinessPartners/{id}/phone-numbers/{phoneNumberId}
 ```
 
+As rotas de telefone permanecem subordinadas ao `BusinessPartner`, refletindo a modelagem do agregado.
+
 ### Business Relationships
 
 ```text
@@ -275,15 +343,34 @@ GET     /api/business-relationships/{id}
 DELETE  /api/business-relationships/{id}
 ```
 
-As rotas de telefone permanecem subordinadas ao `BusinessPartner`, refletindo a modelagem do agregado.
+Os endpoints B2B expõem separadamente o ciclo de vida do relacionamento comercial.
 
-Os endpoints B2B expõem o ciclo de vida do relacionamento comercial separadamente.
+---
+
+## Contratos HTTP
+
+Os endpoints utilizam códigos HTTP compatíveis com o resultado de cada operação.
+
+Na criação de um relacionamento comercial são previstos:
+
+| Código | Situação |
+| --- | --- |
+| `201 Created` | Relacionamento criado |
+| `400 Bad Request` | Violação de regra estrutural, como autorrelacionamento |
+| `404 Not Found` | Supplier ou Buyer inexistente/inativo |
+| `409 Conflict` | Relacionamento comercial ativo duplicado |
+
+A criação utiliza `CreatedAtAction`, disponibilizando a localização do recurso recém-criado.
+
+Consultas retornam `200 OK` ou `404 Not Found`.
+
+A desativação retorna `204 No Content` quando concluída ou `404 Not Found` quando o relacionamento não existe.
 
 ---
 
 ## Swagger / OpenAPI
 
-A documentação técnica da API é gerada através de **Swagger/OpenAPI**.
+A documentação técnica da API é disponibilizada através de **Swagger/OpenAPI**.
 
 Durante a execução da aplicação em ambiente de desenvolvimento:
 
@@ -293,30 +380,26 @@ Durante a execução da aplicação em ambiente de desenvolvimento:
 
 disponibiliza a documentação interativa.
 
-O documento OpenAPI também pode ser consultado em:
+O documento OpenAPI pode ser consultado em:
 
 ```text
 /swagger/v1/swagger.json
 ```
 
-Os códigos HTTP dos endpoints B2B são explicitamente documentados através de `ProducesResponseType`.
-
-Na criação de relacionamentos comerciais são previstos:
-
-```text
-201 Created
-400 Bad Request
-404 Not Found
-409 Conflict
-```
+Os principais códigos HTTP são explicitamente documentados através de `ProducesResponseType`, permitindo visualizar no Swagger os possíveis resultados de cada operação.
 
 ---
 
 ## Testes Automatizados
 
-A solução possui testes automatizados distribuídos entre domínio, aplicação e API.
+Os testes acompanham a solução em diferentes níveis:
 
-Resultado atual da suíte:
+- regras de domínio;
+- casos de uso;
+- contratos HTTP;
+- fluxos de integração da API.
+
+Resultado atual:
 
 ```text
 78 testes executados
@@ -324,24 +407,41 @@ Resultado atual da suíte:
 0 falhas
 ```
 
-A cobertura acompanha a evolução funcional da solução e valida:
+Entre os cenários B2B cobertos estão:
 
-- regras de domínio;
-- casos de uso;
-- contratos HTTP;
-- criação e desativação de relacionamentos;
-- parceiros inexistentes ou inativos;
-- autorrelacionamento;
+- criação de relacionamento válido;
+- Supplier inexistente;
+- Buyer inexistente;
+- Supplier inativo;
+- Buyer inativo;
+- tentativa de autorrelacionamento;
 - relacionamento comercial ativo duplicado;
-- comportamento dos endpoints REST.
+- consulta de relacionamento existente;
+- consulta de relacionamento inexistente;
+- desativação;
+- tentativa de desativação de relacionamento inexistente.
 
-Os testes de integração da API utilizam um banco **Entity Framework Core InMemory**, isolando a execução automatizada do banco LocalDB utilizado pela aplicação.
+### Isolamento dos testes de integração
+
+Os testes da API utilizam:
+
+```text
+WebApplicationFactory<Program>
+        ↓
+CustomWebApplicationFactory
+        ↓
+Entity Framework Core InMemory
+```
+
+O banco utilizado pelos testes é independente do LocalDB configurado para execução da aplicação.
+
+Essa estratégia evita que execuções automatizadas deixem registros de teste no banco utilizado durante desenvolvimento e validação funcional.
 
 ---
 
-## Evolução do Projeto
+## Evolução Incremental
 
-A construção foi realizada de forma incremental:
+A construção da solução seguiu uma evolução incremental:
 
 ```text
 Domain
@@ -371,17 +471,35 @@ A suíte automatizada acompanhou essa evolução:
 78 testes
 ```
 
-A primeira etapa consolidou o gerenciamento de `BusinessPartner` e `PhoneNumber`.
+A primeira etapa consolidou o gerenciamento de:
 
-A evolução seguinte adicionou o contexto B2B através de `BusinessRelationship`, mantendo a arquitetura existente e ampliando o domínio sem introduzir complexidade desnecessária.
+```text
+BusinessPartner
+      │
+      └── PhoneNumber
+```
 
-Cada nova responsabilidade foi implementada, compilada, testada, validada e documentada antes do avanço para a próxima etapa.
+A evolução seguinte adicionou o contexto comercial:
+
+```text
+Supplier
+    │
+    ▼
+BusinessRelationship
+    │
+    ▼
+Buyer
+```
+
+A arquitetura existente permitiu incorporar a nova responsabilidade sem alterar o núcleo das funcionalidades já implementadas.
+
+Cada nova responsabilidade foi implementada, compilada, testada e validada antes do avanço para a próxima etapa.
 
 ---
 
-## Documentação da Wiki
+## Documentação e Evidências
 
-A Wiki registra o funcionamento da aplicação, decisões técnicas e evidências produzidas durante sua evolução.
+Além do README, o projeto possui uma Wiki utilizada para registrar arquitetura, decisões técnicas, testes e evidências funcionais.
 
 ### Arquitetura e Domínio
 
@@ -402,7 +520,20 @@ A Wiki registra o funcionamento da aplicação, decisões técnicas e evidência
 - **Evidências de Testes**
 - **Evidências Funcionais - B2B**
 
-As evidências B2B contemplam criação, persistência, consulta, desativação e validação das principais regras comerciais implementadas.
+As evidências funcionais B2B contemplam:
+
+- criação;
+- persistência;
+- consulta;
+- recurso inexistente;
+- desativação;
+- autorrelacionamento;
+- Supplier inexistente;
+- Buyer inexistente;
+- Supplier inativo;
+- relacionamento comercial duplicado.
+
+A documentação acompanha a evolução do código, mantendo alinhamento entre implementação, decisões arquiteturais e comportamento observado.
 
 ---
 
@@ -412,14 +543,23 @@ A solução encontra-se funcional e validada com:
 
 ```text
 .NET 8
-12 operações REST
+
+Clean Architecture
+Domain-Driven Design
+Orientação a Objetos
+Repository Pattern
+Dependency Injection
+Use Cases
 
 BusinessPartner
 BusinessPartner 1:N PhoneNumber
 BusinessRelationship Supplier → Buyer
 
-SQL Server + Entity Framework Core
-EF Core InMemory para testes de integração
+12 operações REST
+
+Entity Framework Core 8
+SQL Server / LocalDB
+EF Core InMemory para testes
 
 Swagger / OpenAPI
 
@@ -430,4 +570,4 @@ Swagger / OpenAPI
 
 A evolução B2B encontra-se funcionalmente concluída para o escopo definido, incluindo criação, consulta, desativação e proteção das principais invariantes do relacionamento comercial.
 
-O projeto mantém como princípio entregar não apenas uma API funcional, mas uma solução compreensível, testável, documentada e proporcional ao escopo do desafio.
+O projeto busca entregar não apenas uma API funcional, mas uma solução **compreensível, testável, documentada, extensível e proporcional ao escopo proposto**.
