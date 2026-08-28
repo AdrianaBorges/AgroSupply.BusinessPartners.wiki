@@ -37,3 +37,19 @@ Quando o identificador informado não corresponde a um relacionamento existente,
 **Resultado esperado:** `404 Not Found`
 
 <img width="900" alt="Relacionamento B2B inexistente - 404 Not Found" src="https://github.com/user-attachments/assets/bfee9a56-7cda-4795-aa0b-fe4fc9f18e48" />
+
+---
+
+## 5. Desativação do relacionamento comercial
+
+O endpoint `DELETE /api/business-relationships/{id}` realiza a desativação lógica do relacionamento comercial, preservando seu histórico no banco de dados.
+
+**Resultado esperado:** `204 No Content`
+
+<img width="900" alt="Desativação de relacionamento B2B - 204 No Content" src="https://github.com/user-attachments/assets/53829999-f3fa-4c97-8d7e-f2a40c28bc2e" />
+
+Após a desativação, o relacionamento permanece disponível para consulta, porém com status `Inactive` (`2`) e `DeactivatedAt` preenchido.
+
+**Resultado da consulta:** `200 OK`
+
+<img width="900" alt="Relacionamento B2B após desativação - Status Inactive" src="https://github.com/user-attachments/assets/5e51b3ba-2e70-4b35-a8b3-d8e7df3bcf0b" />
