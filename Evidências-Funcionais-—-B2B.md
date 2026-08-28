@@ -118,3 +118,17 @@ Ao tentar cadastrar novamente a mesma relação comercial ativa, a operação é
 **Mensagem:** `Já existe um relacionamento comercial ativo entre os parceiros informados.`
 
 <img width="900" alt="Validação de relacionamento comercial duplicado B2B - 409 Conflict" src="https://github.com/user-attachments/assets/f3b47a73-d55c-465b-991f-0f9d7d3f862c" />
+
+## 11. Validação do logging estruturado
+
+A API utiliza `ILogger<T>` para registrar eventos relevantes dos fluxos de negócio por meio de logging estruturado.
+
+No cenário abaixo, foi realizada uma nova tentativa de criação de um relacionamento comercial já existente entre o mesmo fornecedor (`Supplier`) e comprador (`Buyer`).
+
+**Resultado esperado:** registro do conflito no log da aplicação com nível `Warning`.
+
+**Mensagem:** `Já existe um relacionamento comercial ativo entre os parceiros informados.`
+
+O log registra os identificadores técnicos envolvidos na operação e evita a exposição de dados pessoais sensíveis, como CPF, nome e telefone.
+
+<img width="900" alt="Validação do logging estruturado - conflito de relacionamento B2B" src="https://github.com/user-attachments/assets/1cace4ea-a9b4-4deb-9a7f-723dbde57a6b" />
