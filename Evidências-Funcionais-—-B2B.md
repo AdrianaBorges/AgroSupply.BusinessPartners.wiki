@@ -53,3 +53,17 @@ Após a desativação, o relacionamento permanece disponível para consulta, por
 **Resultado da consulta:** `200 OK`
 
 <img width="900" alt="Relacionamento B2B após desativação - Status Inactive" src="https://github.com/user-attachments/assets/5e51b3ba-2e70-4b35-a8b3-d8e7df3bcf0b" />
+---
+
+## 6. Validação de autorrelacionamento
+
+A API impede que um parceiro de negócio estabeleça uma relação comercial consigo mesmo.
+
+Quando o mesmo identificador é informado como fornecedor (`Supplier`) e comprador (`Buyer`), a requisição é rejeitada.
+
+**Resultado esperado:** `400 Bad Request`
+
+**Mensagem retornada:**  
+`Um parceiro de negócio não pode estabelecer uma relação comercial consigo mesmo.`
+
+<img width="900" alt="Validação de autorrelacionamento B2B - 400 Bad Request" src="https://github.com/user-attachments/assets/76b3b8bb-d8bc-4e86-ab68-bf5e98018224" />
