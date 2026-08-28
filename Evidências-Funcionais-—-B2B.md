@@ -105,3 +105,16 @@ Quando o fornecedor está inativo, o relacionamento não é criado.
 
 <img width="900" alt="Validação de fornecedor inativo B2B - 404 Not Found" src="https://github.com/user-attachments/assets/37076819-3746-4759-b152-106f235990c3" />
 
+---
+
+## 10. Validação de relacionamento comercial duplicado
+
+A API impede a criação de um novo relacionamento comercial quando já existe um relacionamento ativo entre o mesmo fornecedor (`Supplier`) e comprador (`Buyer`).
+
+Ao tentar cadastrar novamente a mesma relação comercial ativa, a operação é rejeitada.
+
+**Resultado esperado:** `409 Conflict`
+
+**Mensagem:** `Já existe um relacionamento comercial ativo entre os parceiros informados.`
+
+<img width="900" alt="Validação de relacionamento comercial duplicado B2B - 409 Conflict" src="https://github.com/user-attachments/assets/f3b47a73-d55c-465b-991f-0f9d7d3f862c" />
