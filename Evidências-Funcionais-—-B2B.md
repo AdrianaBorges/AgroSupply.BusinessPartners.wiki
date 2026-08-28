@@ -80,3 +80,15 @@ Quando o identificador do fornecedor não corresponde a um parceiro cadastrado, 
 **Resultado esperado:** `404 Not Found`
 
 <img width="900" alt="Validação de fornecedor inexistente B2B - 404 Not Found" src="https://github.com/user-attachments/assets/4441a2bd-f3f8-422e-a6d5-8af25dbef206" />
+
+---
+
+## 8. Validação de comprador inexistente
+
+A API valida a existência do parceiro informado como comprador (`Buyer`) antes de criar o relacionamento comercial.
+
+Quando o identificador do comprador não corresponde a um parceiro cadastrado, o relacionamento não é criado.
+
+**Resultado esperado:** `404 Not Found`
+
+<img width="900" alt="Validação de comprador inexistente B2B - 404 Not Found" src="https://github.com/user-attachments/assets/0ba4a31f-febf-4a29-9e57-e26426b8db8f" />
