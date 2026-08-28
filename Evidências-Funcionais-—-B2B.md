@@ -68,3 +68,15 @@ Quando o mesmo identificador é informado como fornecedor (`Supplier`) e comprad
 `Um parceiro de negócio não pode estabelecer uma relação comercial consigo mesmo.`
 
 <img width="900" alt="Validação de autorrelacionamento B2B - 400 Bad Request" src="https://github.com/user-attachments/assets/76b3b8bb-d8bc-4e86-ab68-bf5e98018224" />
+
+---
+
+## 7. Validação de fornecedor inexistente
+
+A API valida a existência do parceiro informado como fornecedor (`Supplier`) antes de criar o relacionamento comercial.
+
+Quando o identificador do fornecedor não corresponde a um parceiro cadastrado, o relacionamento não é criado.
+
+**Resultado esperado:** `404 Not Found`
+
+<img width="900" alt="Validação de fornecedor inexistente B2B - 404 Not Found" src="https://github.com/user-attachments/assets/4441a2bd-f3f8-422e-a6d5-8af25dbef206" />
