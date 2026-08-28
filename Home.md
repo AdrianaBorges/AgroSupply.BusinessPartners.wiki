@@ -301,23 +301,4 @@ Swagger / OpenAPI
 O projeto mantém como princípio entregar não apenas uma API funcional, mas uma solução compreensível, testável, documentada e proporcional ao escopo do desafio.
 
 
-<img width="1441" height="1422" alt="image" src="https://github.com/user-attachments/assets/4a4641ba-d773-4303-adb4-0ebcaab88ad0" />
 
-<img width="1912" height="940" alt="image" src="https://github.com/user-attachments/assets/9383251e-e6c9-4f62-88ad-9e14e2251dc2" />
-
-<img width="1432" height="1032" alt="image" src="https://github.com/user-attachments/assets/04ec503f-5bb3-41c9-8e9e-1aa4613d7000" />
-
-
-<img width="1432" height="1022" alt="image" src="https://github.com/user-attachments/assets/bfee9a56-7cda-4795-aa0b-fe4fc9f18e48" />
-
-
-
-<img width="1432" height="862" alt="image" src="https://github.com/user-attachments/assets/53829999-f3fa-4c97-8d7e-f2a40c28bc2e" />
-
-<img width="1435" height="1032" alt="image" src="https://github.com/user-attachments/assets/5e51b3ba-2e70-4b35-a8b3-d8e7df3bcf0b" />
-
-<img width="1442" height="1332" alt="image" src="https://github.com/user-attachments/assets/76b3b8bb-d8bc-4e86-ab68-bf5e98018224" />
-
-<img width="1427" height="1352" alt="image" src="https://github.com/user-attachments/assets/4441a2bd-f3f8-422e-a6d5-8af25dbef206" />
-
-<img width="1432" height="1347" alt="image" src="https://github.com/user-attachments/assets/0ba4a31f-febf-4a29-9e57-e26426b8db8f" />
